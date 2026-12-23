@@ -286,8 +286,8 @@ def conventional_memory_law(d: int, phis: np.ndarray, rng, mode: str = "rotation
     """
     da = 2
     dim = d * da
-    rho_a = _random_kraus(da, 1, rng)[0]
-    rho_a = rho_a @ rho_a.conj().T
+    g = rng.normal(size=(da, da)) + 1j * rng.normal(size=(da, da))
+    rho_a = g @ g.conj().T  # a random mixed memory state (a unitary here would always give I/2)
     rho_a /= np.trace(rho_a)
     ground = np.zeros((d, d), complex)
     ground[0, 0] = 1.0

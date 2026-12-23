@@ -87,7 +87,7 @@ A separate simulation shows that leakage alone does not bias the order-2 cusp fi
 The follow-up fits in the remaining free allowance. Extra time (pay-as-you-go, $96 per minute per IBM's pricing page) improves statistical reach only as the square root of the time:
 
 1. **Doubling T0 to T2:** about 3 minutes, roughly $290. Per-qubit S2 limits improve by a factor of 1.4, from about 2.2e-3 to about 1.5e-3 at 1.44 µs.
-2. **Tightening the detector-anchored shape bound** from 5.6e-3 to about 1e-3 (order-4 background): about 30 times the 15 October scan, roughly 90 minutes and $9,000. This is not recommended.
+2. **Tightening the detector-anchored shape bound** from 5.6e-3 to about 1e-3 (order-4 background): about 30 times the 15 October scan, roughly 90 minutes and $9,000. This is not recommended. [Correction, 21 December 2026: the starting limit is 5.0e-3; `notes/CLOUD_RUN_RESULTS.md` Section 3.]
 3. **Replicating on ibm_fez:** about 6 minutes, roughly $580. This is the most useful extra purchase if the follow-up attributes the background to leakage, because it tests whether the qubit-level readout memory is specific to this device.
 
 ## 7. Expected outcomes

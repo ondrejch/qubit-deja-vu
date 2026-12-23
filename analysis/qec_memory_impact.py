@@ -129,7 +129,10 @@ def run(output: str | None) -> int:
     s, dat, _ = simulate(5, 5, 2000, rng, 0.0, 0.0, 0.0)
     ok("no noise, no logical errors", logical_error_rate(5, s, dat, 1e-3, 1e-3)[0] == 0.0)
     s, dat, w = simulate(3, 3, 50_000, rng, 0.0, E0, E1)
-    ok("misread rate with balanced parities near the static mean", abs(w - E0) < 1e-3)
+    ok("misread rate with every parity 0 is e0", abs(w - E0) < 1e-3)
+    # its own generator, so the simulated table keeps its random stream
+    _, _, w = simulate(3, 3, 50_000, np.random.default_rng(1), 0.5, E0, E1)
+    ok("misread rate with balanced parities is the mean of e0 and e1", abs(w - 0.5 * (E0 + E1)) < 1e-3)
     results = {}
     for name, kw in CASES.items():
         rows = {}

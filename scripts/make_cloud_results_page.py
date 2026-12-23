@@ -182,7 +182,10 @@ eig_charged = sum(j["metrics"]["usage"]["qpu_charge_time_seconds"] for j in eig_
 
 rows_s2 = "\n".join(
     f"<tr><td>{layout[i]}</td><td>{num(v, 4)} ± {se:.4f}</td><td>"
-    + ("readout memory" if abs(v) > 5 * se else f"w<sub>D</sub> &lt; {fmt(v + 5 * se)}")
+    + ("readout memory" if abs(v) > 5 * se
+       # a limit assumes no negative conventional covariance, which such a qubit contradicts
+       else f"no limit: negative at {abs(v) / se:.1f}σ" if v < -3 * se
+       else f"w<sub>D</sub> &lt; {fmt(v + 5 * se)}")
     + "</td></tr>"
     for i, (v, se) in enumerate(s2))
 

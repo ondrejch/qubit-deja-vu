@@ -64,8 +64,8 @@ code { font: .85em var(--mono); background: var(--bg); padding: .1em .3em; borde
 <section aria-label="Main results">
   <div class="cards">
     <div class="card"><div class="k">Qubit-anchored model</div><div class="v">w<sub>1</sub>w<sub>2</sub> &lt; 5.3×10<sup>−4</sup></div>
-      <p>Five-sigma limit at a 1.44 µs readout spacing; 8.0×10<sup>−4</sup> at 5.44 µs and 2.4×10<sup>−3</sup> at 41.4 µs. The shape fit agrees: w<sub>Q</sub> &lt; 2.2×10<sup>−3</sup>.</p></div>
-    <div class="card"><div class="k">Detector-anchored model</div><div class="v">w<sub>D</sub> &lt; 5.6×10<sup>−3</sup></div>
+      <p>Five-sigma limit at a 1.44 µs readout spacing; 8.0×10<sup>−4</sup> at 5.44 µs and 2.4×10<sup>−3</sup> at 41.4 µs. The shape fit agrees: w<sub>Q</sub> &lt; 1.9×10<sup>−3</sup>.</p></div>
+    <div class="card"><div class="k">Detector-anchored model</div><div class="v">w<sub>D</sub> &lt; 5.0×10<sup>−3</sup></div>
       <p>No cusp in the angle scan. With leaked blocks removed, qubits 21 and 89 give 2.8×10<sup>−3</sup> and 2.1×10<sup>−3</sup>, assuming ordinary effects never push the correlation negative.</p></div>
     <div class="card"><div class="k">What the hardware showed</div><div class="v">Leakage and readout memory</div>
       <p>Leakage episodes lasting tens of microseconds, not entering during readouts alone, plus readout memory of either sign on superposition states, absent from eigenstate readouts.</p></div>
@@ -200,7 +200,7 @@ code { font: .85em var(--mono); background: var(--bg); padding: .1em .3em; borde
 <tr><td>21</td><td>+0.0007 ± 0.0004</td><td>w<sub>D</sub> &lt; 2.8×10<sup>−3</sup></td></tr>
 <tr><td>154</td><td>−0.0027 ± 0.0004</td><td>readout memory</td></tr>
 <tr><td>11</td><td>−0.0085 ± 0.0004</td><td>readout memory</td></tr>
-<tr><td>149</td><td>−0.0017 ± 0.0004</td><td>w<sub>D</sub> &lt; 4.8×10<sup>−4</sup></td></tr>
+<tr><td>149</td><td>−0.0017 ± 0.0004</td><td>no limit: negative at 3.9σ</td></tr>
 <tr><td>109</td><td>+0.0060 ± 0.0004</td><td>readout memory</td></tr>
 <tr><td>89</td><td>−0.0001 ± 0.0004</td><td>w<sub>D</sub> &lt; 2.1×10<sup>−3</sup></td></tr>
     </tbody>

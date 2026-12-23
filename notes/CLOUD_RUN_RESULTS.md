@@ -34,14 +34,16 @@ The B0 shape fits, pooled, give the following values with five-sigma upper limit
 
 | Background | `w_D` | `w_Q` |
 |---|---|---|
-| Harmonics up to order 2 | -0.0032 ± 0.0009 (1.3e-3) | -0.0002 ± 0.0005 (2.2e-3) |
-| Harmonics up to order 4 | -0.0043 ± 0.0020 (5.6e-3) | 0.0043 ± 0.0038 (2.4e-2) |
+| Harmonics up to order 2 | -0.0024 ± 0.0009 (2.1e-3) | -0.0004 ± 0.0005 (1.9e-3) |
+| Harmonics up to order 4 | -0.0049 ± 0.0020 (5.0e-3) | 0.0043 ± 0.0038 (2.3e-2) |
+
+**Correction, 21 December 2026.** The table gives each qubit its own harmonic background. The analysis script committed before the run fitted one background per pair type to all six qubits, although their readout contrasts differ (cosine coefficients of 0.93 to 0.98), and the mismatch leaked into the pooled `w_D`. On noiseless data with `w_D` = 0 at the run's own angles, that fit returns -0.0008 at order 2 and +0.0006 at order 4; separate backgrounds return zero. The design note says only "pooled over qubits", so this is a change of analysis made after the data. The superseded values were `w_D` = -0.0032 ± 0.0009 (order 2) and -0.0043 ± 0.0020 (order 4, limit 5.6e-3), and `w_Q` = -0.0002 ± 0.0005 and 0.0043 ± 0.0038. The per-qubit fits do not change, and their pooled mean agrees with the corrected values. The pilot's P0 fit was corrected the same way and stays within one standard error of zero.
 
 Several features are noteworthy:
 
 1. **Qubit-anchored completion: null.** Both `Q_fix` and `w_Q` are consistent with zero at every gap and on every qubit; no `Q_fix` value per qubit exceeds 2 standard errors. The limits are `w1 w2 < 5.3e-4` at a 1.44 µs gap and `< 2.4e-3` at 41.4 µs. Equivalently, `s_m < 0.023` per readout when `tau` is much longer than the gap.
-2. **Detector-anchored completion: no cusp.** The fixed-angle statistic `D_fix` exceeds five standard errors at all three gaps, which decision rule 3 assigns to conventional memory unless the shape fit shows a cusp. It shows none. A detector-anchored persistence gives `w_D >= 0`; the order-4 fit bounds it at `w_D < 5.6e-3` for a 1.44 µs gap.
-3. **The order-2 background is incomplete.** The order-2 fit's `w_D` is negative by 3.5 standard errors, which no completion can produce. Some conventional effect therefore carries even harmonics above order 2. That is allowed when the readout is not diagonal in the energy levels (Proposition 2's bound of 4 for a qubit with one leakage level), so the order-4 limit is the one to quote.
+2. **Detector-anchored completion: no cusp.** The fixed-angle statistic `D_fix` exceeds five standard errors at all three gaps, which decision rule 3 assigns to conventional memory unless the shape fit shows a cusp. It shows none. A detector-anchored persistence gives `w_D >= 0`; the order-4 fit bounds it at `w_D < 5.0e-3` for a 1.44 µs gap (corrected 21 December 2026 from 5.6e-3).
+3. **The run does not settle whether order 2 suffices.** The pooled `w_D` is negative by 2.7 standard errors at order 2 and by 2.5 at order 4. A negative value is a sign no completion can produce, and neither reaches three standard errors, so the scan does not establish harmonics above order 2. They are allowed when the readout is not diagonal in the energy levels (Proposition 2's bound of 4 for a qubit with one leakage level), so the order-4 limit remains the one to quote. (Corrected 21 December 2026: the earlier text read a 3.5 standard-error value from the shared-background fit as evidence that order 2 is incomplete.)
 4. **No shared-amplifier signal.** Covariances between qubits read in parallel are consistent with zero (largest |z| 2.0 over 15 pairs, two lags and three conditions). The exploratory covariance between consecutive executions is also consistent with zero.
 
 ## 4. Where the `D_fix` excess comes from (exploratory, not pre-registered)

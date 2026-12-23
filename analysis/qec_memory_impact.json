@@ -1,6 +1,6 @@
 {
  "status": "PASS",
- "checks": 3,
+ "checks": 4,
  "note": "Simulation of a bit-flip repetition code with the measured memory and leakage scales; nothing here is experimental data. See the module docstring for the model and its assumptions.",
  "settings": {
   "shots": {

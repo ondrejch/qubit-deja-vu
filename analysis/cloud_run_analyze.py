@@ -223,15 +223,26 @@ def probe_groups(r: np.ndarray, phi: np.ndarray):
     return ybar, np.full(ybar.shape, float(shots)), np.concatenate(ph), np.concatenate(bp)
 
 
-def probe_fit_grouped(ybar, cnt, phi, is_bp, max_order: int = 2) -> Dict[str, Tuple[float, float]]:
+def probe_fit_grouped(ybar, cnt, phi, is_bp, max_order: int = 2, group=None) -> Dict[str, Tuple[float, float]]:
     """design.probe_fit on grouped pairs: identical estimates and errors,
-    because outcomes are +-1 and the design depends on the group only."""
+    because outcomes are +-1 and the design depends on the group only.
+
+    group: optional integer per row naming the row's nuisance set (its own
+    harmonics up to max_order). The default, B -> P rows in set 0 and P -> B
+    rows in set 1, is the B0 fit of one qubit. The pooled fit
+    gives each qubit its own sets; the cusp and Q templates stay shared
+    across all rows.
+    """
     orders = list(range(max_order + 1))
     n_nuis = 2 * max_order + 1
     nuis = np.stack(design._harmonics(phi, orders), axis=1)
-    X = np.zeros((len(ybar), 2 * n_nuis + 2))
-    X[is_bp, :n_nuis] = nuis[is_bp]
-    X[~is_bp, n_nuis:2 * n_nuis] = nuis[~is_bp]
+    if group is None:
+        group = np.where(is_bp, 0, 1)
+    n_sets = max(2, int(group.max()) + 1)
+    X = np.zeros((len(ybar), n_sets * n_nuis + 2))
+    for g in range(n_sets):
+        sel = group == g
+        X[sel, g * n_nuis:(g + 1) * n_nuis] = nuis[sel]
     X[:, -2] = design.d_template(phi)
     X[is_bp, -1] = design.q_template(phi[is_bp])
     A = X[:, :-2]
@@ -245,6 +256,19 @@ def probe_fit_grouped(ybar, cnt, phi, is_bp, max_order: int = 2) -> Dict[str, Tu
     scale = float(rss / (cnt.sum() - X.shape[1]))
     se = np.sqrt(np.diag(np.linalg.inv(G)) * scale)
     return {"w_D": (float(coef[-2]), float(se[-2])), "w_Q": (float(coef[-1]), float(se[-1]))}
+
+
+def pooled_probe_fit(groups, max_order: int) -> Dict[str, Tuple[float, float]]:
+    """B0 fit pooled over qubits; groups holds one probe_groups() result per qubit.
+
+    Each qubit and pair type keeps its own harmonic background and only the
+    templates are shared. Until 21 December 2026 the qubits shared one background
+    per pair type, and their unequal readout contrasts leaked into the pooled w_D
+    (notes/CLOUD_RUN_RESULTS.md Section 3).
+    """
+    cat = [np.concatenate([g[i] for g in groups]) for i in range(4)]
+    own = np.concatenate([2 * q + np.where(g[3], 0, 1) for q, g in enumerate(groups)])
+    return probe_fit_grouped(*cat, max_order=max_order, group=own)
 
 
 def harmonic_fit(ybar: np.ndarray, cnt: np.ndarray, phi: np.ndarray, max_order: int = 6) -> Dict[str, object]:
@@ -386,8 +410,7 @@ def analyze(directory: str) -> dict:
                 fit4 = probe_fit_grouped(*g, max_order=4)
                 per_q.append({"order2": fit2, "order4": fit4,
                               "readout": readout_characterization(r[:, :, q, :], arrays["phi"][:, q, :])})
-            cat = [np.concatenate([g[i] for g in groups_all]) for i in range(4)]
-            pooled = {"order2": probe_fit_grouped(*cat, max_order=2), "order4": probe_fit_grouped(*cat, max_order=4)}
+            pooled = {f"order{k}": pooled_probe_fit(groups_all, k) for k in (2, 4)}
             entry["per_qubit"] = [{o: {k: [round(v[0], 6), round(v[1], 6)] for k, v in pq[o].items()}
                                    for o in ("order2", "order4")} | {"readout": pq["readout"]} for pq in per_q]
             entry["pooled"] = {o: {k: [round(v[0], 6), round(v[1], 6)] for k, v in pooled[o].items()}
@@ -506,9 +529,9 @@ def analyze(directory: str) -> dict:
         if any(str(a["kind"]) == "tagged_eig" for a in chains.values()):
             # The eigenstate reading is against a per-qubit null, not zero.
             report["flags"].append("none: every qubit's eigenstate contrast is consistent with its per-qubit "
-                                   "null, and every other statistic is within five standard errors of zero")
+                                   "null; the equator covariance is reported, not tested")
         else:
-            report["flags"].append("none: every primary statistic is within five standard errors of zero")
+            report["flags"].append("none: no statistic this report tests is beyond its threshold")
     return report
 
 
@@ -597,6 +620,17 @@ def selftest_numpy(chk: Check, rng) -> dict:
             for key in ("w_D", "w_Q"):
                 chk.true(f"grouped shape fit {key} equals record-level (qubit {q})",
                          abs(mine[key][0] - ref[key][0]) < 1e-9 and abs(mine[key][1] / ref[key][1] - 1) < 1e-6)
+
+        # Pooling qubits of unequal contrast: noiseless harmonic data must give zero templates.
+        uneven = []
+        for contrast in (0.98, 0.90):
+            ang, bp = rng.uniform(0, 2 * math.pi, 400), np.arange(400) % 2 == 0
+            uneven.append((-contrast * np.cos(ang), np.full(400, 1000.0), ang, bp))
+        for k in (2, 4):
+            chk.true(f"pooled probe fit, unequal contrasts, order {k}",
+                     all(abs(v[0]) < 1e-9 for v in pooled_probe_fit(uneven, k).values()))
+        shared = probe_fit_grouped(*[np.concatenate([g[i] for g in uneven]) for i in range(4)], max_order=2)
+        chk.true("a shared background fails that check", abs(shared["w_D"][0]) > 1e-6)
 
         # 2. Recovery of injected effects through save, load and analyze.
         cases = [

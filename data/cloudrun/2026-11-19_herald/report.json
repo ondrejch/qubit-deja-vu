@@ -232,6 +232,6 @@
     }
   },
   "flags": [
-    "none: every primary statistic is within five standard errors of zero"
+    "none: no statistic this report tests is beyond its threshold"
   ]
 }

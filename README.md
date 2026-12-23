@@ -20,7 +20,7 @@ The full write-up is `notes/CLOUD_RUN_RESULTS.md`, and each run's machine-genera
 | Heralded calibration of the first readout | heralding lowers the pooled first-readout e1 by 0.16 ± 0.03 points, mostly on one qubit; consistent with an initialization population on the pooled test; first-readout calibrations drift by up to 0.9 points within hours | fez AH |
 | Readout memory on eigenstate inputs (as a syndrome qubit sees them), in the same shots | below 3 x 10^-4 on all 8 fez qubits in both runs (3-sigma upper limits below 5.5 x 10^-4): the equator covariance does not reach eigenstate readouts; in-chain readouts of a fresh \|1> match the first-readout calibration to within 0.23 points; on 4 of 8 qubits nearly every misread \|1> has decayed (memoryless-instrument fit of 20 November, chosen after the data, committed before it was applied) | fez E0 and E0R |
 | Qubit-anchored persistence (Bell-Mermin completion) | `w1 w2 < 5.3e-4` at a 1.44 µs gap (five sigma) | kingston main run |
-| Detector-anchored persistence | no cusp in the angle scan; `w_D < 5.6e-3` | kingston main run |
+| Detector-anchored persistence | no cusp in the angle scan; `w_D < 5.0e-3` (five sigma, order-4 background; corrected 21 December 2026 from 5.6e-3) | kingston main run |
 
 **Withdrawn readings (20 November 2026).** Earlier versions of this table reported eigenstate memory of 0.1 to 0.4 points on 7 of 8 qubits and a first-readout offset of 0.1 to 0.6 points on all 8, each replicated in the pre-registered repeat E0R. The null behind them treated decay during the readout as a misread that leaves the qubit in |1>, and on simulated chains without memory it reports the same signal. Both readings are withdrawn; `notes/CLOUD_RUN_RESULTS.md` Section 13 gives the reasons and the reanalysis.
 
@@ -66,7 +66,7 @@ python -m pip install -r requirements.txt                 # numpy, scipy
 python analysis/cloud_run_design.py                       # design checks (46)
 python analysis/cloud_run_followup.py                     # follow-up design checks (26)
 python analysis/cloud_run_eigenstate.py                   # eigenstate (November) design checks (99)
-python analysis/cloud_run_analyze.py selftest             # analysis self-tests on synthetic runs (86)
+python analysis/cloud_run_analyze.py selftest             # analysis self-tests on synthetic runs (89)
 python analysis/cloud_run_analyze.py analyze data/cloudrun/2026-10-15_main --output /tmp/report.json
 ```
 

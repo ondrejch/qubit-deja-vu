@@ -134,8 +134,10 @@ def job_plan(entries: list, max_job_s: float | None = None) -> list:
     for label, n_sets, per_set in entries:
         size_spans = set_spans(n_sets, per_set)  # the MAX_SETS_PER_PUB split alone
         spans = size_spans if max_job_s is None else set_spans(n_sets, per_set, max_job_s)
-        if len(spans) > len(size_spans):
-            jobs.extend([[[label, span]] for span in spans])  # a duration split runs one part per job
+        if len(spans) > 1 and max_job_s and (len(spans) > len(size_spans) or n_sets * per_set > max_job_s):
+            # a duration split runs one part per job, also when the size split alone
+            # would give as many parts: together they would exceed the cap
+            jobs.extend([[[label, span]] for span in spans])
         elif n_sets >= BIG_PUB_SETS:
             big.append([[label, span] for span in spans])     # the condition's own job, parts together
         else:
@@ -162,6 +164,20 @@ def job_estimates(plan: list, built: dict) -> list:
             total += (1 if values is None else len(values)) * per_set_seconds(built, label)
         out.append(round(total, 2))
     return out
+
+
+def unsaved_jobs(out: str) -> list:
+    """Ids of jobs in out/job.json that were queued and are not recorded as failed.
+
+    Without saved records beside them, their outcomes still have to be retrieved
+    against this directory's built.pkl, which a new attempt would overwrite."""
+    path = os.path.join(out, "job.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        jobs = json.load(fh).get("jobs", [])
+    return [m["job_id"] for m in jobs if m.get("job_id")
+            and not str(m.get("outcome", "")).startswith("failed")]
 
 
 def plan_jobs(built: dict, single_job: bool, max_job_s: float | None = None) -> list:
@@ -449,6 +465,11 @@ def main() -> int:
         return 0
     if not args.out:
         parser.error("--submit needs --out")
+    pending = unsaved_jobs(args.out)
+    if pending:
+        print(f"Not submitted: {args.out} holds the settings of queued jobs {', '.join(pending)}; "
+              "save them with --retrieve auto, or use a new directory for this attempt.")
+        return 6
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "built.pkl"), "wb") as fh:
         pickle.dump({k: built[k] for k in ("labels", "meta", "report")}, fh)

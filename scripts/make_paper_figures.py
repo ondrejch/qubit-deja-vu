@@ -90,13 +90,13 @@ def fig_sign():
             rerun["conditions"]["G0"]["per_qubit"][i]["D_fix_clean"])
         f_vals[q] = (v, se)
     # Values quoted in main.tex Tables tab:clean and tab:fez.
-    expect = {21: 0.0007, 154: -0.0027, 11: -0.0086, 149: -0.0017,
+    expect = {21: 0.0007, 154: -0.0027, 11: -0.0085, 149: -0.0017,
               109: 0.0060, 89: -0.0001,
-              124: 0.0041, 26: -0.0007, 86: -0.0009, 144: 0.0055,
-              2: -0.0029, 6: 0.0052}
+              124: 0.0041, 26: -0.0007, 86: -0.0009, 144: 0.0054,
+              2: -0.0029, 6: 0.0051}
     for q, e in expect.items():
         got = k_vals.get(q, f_vals.get(q))[0]
-        assert abs(got - e) < 1e-4, (q, got, e)
+        assert abs(got - e) < 5.1e-5, (q, got, e)  # equal at the four decimals quoted
 
     _, ax = plt.subplots(figsize=(6.4, 2.9))
     order = ([("k", q) for q in layout_k]

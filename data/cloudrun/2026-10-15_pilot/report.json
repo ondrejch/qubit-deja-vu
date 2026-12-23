@@ -273,22 +273,22 @@
       "pooled": {
         "order2": {
           "w_D": [
-            0.003499,
-            0.004761
+            0.001462,
+            0.004755
           ],
           "w_Q": [
-            -0.000504,
-            0.002411
+            -0.001295,
+            0.002396
           ]
         },
         "order4": {
           "w_D": [
-            -0.003897,
-            0.010549
+            0.001377,
+            0.010548
           ],
           "w_Q": [
-            -0.009753,
-            0.019521
+            -0.007096,
+            0.019344
           ]
         }
       }
@@ -499,6 +499,6 @@
     }
   },
   "flags": [
-    "none: every primary statistic is within five standard errors of zero"
+    "none: no statistic this report tests is beyond its threshold"
   ]
 }
