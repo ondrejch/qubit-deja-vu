@@ -274,7 +274,7 @@ code {{ font: .85em var(--mono); background: var(--bg); padding: .1em .3em; bord
   <ul>
     <li>Each qubit ran a chain of 16 to 66 readouts per shot with no resets in between. Every setting was a frame phase on the same two π/2 pulses, so ordinary physics can only produce smooth, low-order dependence on the preparation angle.</li>
     <li>Random relabeling of each readout separates detector-carried effects from qubit-carried ones, and a scan of the preparation angle looks for the cusp that a threshold hidden variable produces.</li>
-    <li>The design and the analysis code were committed before any data existed, for the main run and again for the follow-up.</li>
+    <li>The design and the analysis code were committed before any data existed, for the main run and again for the follow-up. One part of the analysis changed after the data: in December 2026 the pooled angle fit was corrected to give each qubit its own background, which moved the w<sub>D</sub> limit from 5.6×10<sup>−3</sup> to 5.0×10<sup>−3</sup> and the w<sub>Q</sub> limit from 2.2×10<sup>−3</sup> to 1.9×10<sup>−3</sup>.</li>
     <li>QPU time charged: 12 s for the pilot, 2 s for a first main-run attempt that IBM rejected before running, {charged_main} s for the main run and {charged_fol} s for the leak-tagged follow-up. That is 580 s of the free plan's 600 s per 28 days.</li>
   </ul>
 </section>
