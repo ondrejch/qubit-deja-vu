@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Data figures of the journal manuscript, from saved run outputs only.
+"""Data figures, from saved run outputs only.
 
-Reads data/cloudrun/*/report.json, instrument_reading.json and
-leakage_exploratory.json; writes figures/*.pdf. Every plotted number is
+Reads data/cloudrun/*/report.json, instrument_reading.json,
+leakage_exploratory.json and analysis/cloud_run_step_angle.json; writes figures/*.pdf. Every plotted number is
 asserted against the value quoted in the manuscript (tolerance covers the table
 rounding). No IBM contact, no new computation of statistics.
 
@@ -127,6 +127,63 @@ def fig_sign():
     plt.close()
 
 
+def fig_step():
+    """The equator covariance as an angle-dependent error of the two-pulse step.
+
+    Left: second harmonic cos(2 phi) of the B0 transfer against -D_clean(T0)/2,
+    six ibm_kingston qubits. Right: E0 and E0R, the part of D that two fixed
+    pulse maps cannot give (D minus the mean of the repeat and flip transfers)
+    against D, eight ibm_fez qubits. Both from analysis/cloud_run_step_angle.json.
+    """
+    with open(os.path.join(ROOT, "analysis", "cloud_run_step_angle.json")) as fh:
+        d = json.load(fh)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.6, 3.0))
+    # Values quoted in the results, in units of 1e-3.
+    expect = {21: -0.60, 154: 1.05, 11: 4.05, 149: 0.29, 109: -3.52, 89: 0.05}
+    per = d["B0_harmonics"]["per_qubit"]
+    lim = (-4.6, 5.2)
+    a.plot(lim, lim, color="0.35", linewidth=0.8, linestyle=":")
+    off = {21: (5, -10), 154: (6, -3), 11: (-16, 2), 149: (6, -5), 109: (6, -4), 89: (-15, 5)}
+    for q, r in per.items():
+        x, xe = (1e3 * v for v in r["minus_half_D_clean_T0"])
+        y, ye = (1e3 * v for v in r["transfer_harmonics"]["cos2"])
+        assert abs(y - expect[int(q)]) < 0.0051, (q, y)
+        a.errorbar([x], [y], xerr=[xe], yerr=[ye], fmt="o", color=INK, ecolor="0.45",
+                   elinewidth=0.8, capsize=1.5, markersize=4.5)
+        a.annotate(q, (x, y), textcoords="offset points", xytext=off[int(q)], fontsize=7, color="0.2")
+    a.set_xlim(lim)
+    a.set_ylim(lim)
+    a.set_xlabel("$-D_{\\mathrm{clean}}/2$ in T0 (1e-3)")
+    a.set_ylabel("$\\cos 2\\phi$ coefficient in B0 (1e-3)")
+    a.set_title("ibm_kingston", fontsize=8.5)
+    lim = (-3.2, 7.4)
+    b.plot(lim, lim, color="0.35", linewidth=0.8, linestyle=":")
+    off = {"124": (5, -9), "144": (-18, 3), "6": (6, -7), "50": (7, -9), "23": (5, 3),
+           "59": (-4, 7), "114": (-18, -4), "132": (-18, 2)}
+    for run, marker, face in (("E0", "o", "white"), ("E0R", "s", INK)):
+        for i, (q, r) in enumerate(d["pole_sum_rule"]["per_qubit"][run].items()):
+            x, xe = (1e3 * v for v in r["D"])
+            y, ye = (1e3 * v for v in r["violation"])
+            b.errorbar([x], [y], xerr=[xe], yerr=[ye], fmt=marker, ecolor="0.45", elinewidth=0.8,
+                       capsize=1.5, markersize=4.5, markerfacecolor=face, markeredgecolor=INK,
+                       label=run if i == 0 else None)
+            if run == "E0":
+                b.annotate(q, (x, y), textcoords="offset points", xytext=off[q], fontsize=7, color="0.2")
+    b.set_xlim(lim)
+    b.set_ylim(lim)
+    b.set_xlabel("equator covariance $D$ (1e-3)")
+    b.set_ylabel("$D$ minus pole mean (1e-3)")
+    b.set_title("ibm_fez", fontsize=8.5)
+    b.legend(frameon=False, fontsize=7.5, loc="upper left")
+    for ax in (a, b):
+        ax.axhline(0, color="0.5", linewidth=0.7, linestyle="--")
+        ax.axvline(0, color="0.5", linewidth=0.7, linestyle="--")
+        ax.set_aspect("equal")
+    plt.tight_layout(pad=0.6)
+    plt.savefig(os.path.join(FIGS, "fig-step.pdf"))
+    plt.close()
+
+
 def fig_equator_eig():
     """Eigenstate repeat bias m0 - m1 against equator covariance D_clean, E0 and E0R.
 
@@ -191,5 +248,6 @@ def fig_equator_eig():
 if __name__ == "__main__":
     fig_lag()
     fig_sign()
+    fig_step()
     fig_equator_eig()
     print("wrote", sorted(os.listdir(FIGS)))

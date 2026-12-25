@@ -1,5 +1,7 @@
 # Cloud run design: hidden-variable persistence on IBM Heron
 
+**Note, 25 December 2026.** This design was fixed before its data and is unchanged. Where it expects or discusses "readout memory" as the conventional source of a lag-1 covariance, the later analysis finds an error of the two-pulse step instead (`notes/CLOUD_RUN_RESULTS.md` Section 14). The decision rules and their outcomes are not affected.
+
 Draft, 13 October 2026. The run uses the author's own IBM Quantum open-plan access; no lab is involved and no endorsement is implied. The design below was fixed before any data existed (commit 85a36c6). The pilot (job db8hu45ckpjs73b11df0) and the main job (job db8iioheukqs73aqmbc0) ran on ibm_kingston on 15 October 2026. Their records and reports are in `data/cloudrun/`, and `notes/CLOUD_RUN_RESULTS.md` summarizes them, including two deviations from this plan. The simulated tables in this note are design checks, not data.
 
 Companion files:

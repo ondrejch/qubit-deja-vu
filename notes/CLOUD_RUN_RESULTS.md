@@ -1,6 +1,6 @@
 # Cloud run results: ibm_kingston and ibm_fez, October and November 2026
 
-These are the first experimental data in the package. The records and machine-generated reports are in `data/cloudrun/2026-10-15_pilot/`, `data/cloudrun/2026-10-15_main/` and `data/cloudrun/2026-10-15_followup/`; this note summarizes `report.json` in each. Sections 1 to 5 cover the pilot and main run, Section 6 an exploratory leakage analysis, and Section 7 the leak-tagged follow-up. Sections 8 and 9 cover the ibm_fez add-on and paid repeat of the same day, Section 10 covers the eigenstate repeat/flip run on ibm_fez of 19 November 2026 (`data/cloudrun/2026-11-19_eig/`, design in `notes/CLOUD_RUN_NEXT_DESIGN.md`), Section 11 its pre-registered repeat of the same day (`data/cloudrun/2026-11-19_eigrepeat/`), Section 12 the heralded assignment calibration of the same evening (`data/cloudrun/2026-11-19_herald/`), and Section 13 the reanalysis of E0 and E0R of 20 November 2026, which withdraws the eigenstate readings of Sections 10.2, 10.5 and 11 and the in-chain offset they report. Sections 10 to 12 are kept as the record of what was read at the time. The design and analysis were committed before the runs (commit 85a36c6; `notes/CLOUD_RUN_DESIGN.md`). The results bound the theory note's two completions of the Donadi-Hossenfelder rule for this processor and readout at the stated gaps. They are not a test of superdeterminism in general, of Hossenfelder's 2025 model, or of any proposal by Donadi or Hossenfelder.
+These are the first experimental data in the package. The records and machine-generated reports are in `data/cloudrun/2026-10-15_pilot/`, `data/cloudrun/2026-10-15_main/` and `data/cloudrun/2026-10-15_followup/`; this note summarizes `report.json` in each. Sections 1 to 5 cover the pilot and main run, Section 6 an exploratory leakage analysis, and Section 7 the leak-tagged follow-up. Sections 8 and 9 cover the ibm_fez add-on and paid repeat of the same day, Section 10 covers the eigenstate repeat/flip run on ibm_fez of 19 November 2026 (`data/cloudrun/2026-11-19_eig/`, design in `notes/CLOUD_RUN_NEXT_DESIGN.md`), Section 11 its pre-registered repeat of the same day (`data/cloudrun/2026-11-19_eigrepeat/`), Section 12 the heralded assignment calibration of the same evening (`data/cloudrun/2026-11-19_herald/`), and Section 13 the reanalysis of E0 and E0R of 20 November 2026, which withdraws the eigenstate readings of Sections 10.2, 10.5 and 11 and the in-chain offset they report. Section 14 (25 December 2026) replaces the reading of the equator covariance as readout memory: it is an error of the two-pulse step before each readout. Section 14 also corrects the leakage, eigenstate and repetition-code statements named there. Sections 1 to 13 are kept as the record of what was read at the time, with dated notes where a statement no longer holds. The design and analysis were committed before the runs (commit 85a36c6; `notes/CLOUD_RUN_DESIGN.md`). The results bound the theory note's two completions of the Donadi-Hossenfelder rule for this processor and readout at the stated gaps. They are not a test of superdeterminism in general, of Hossenfelder's 2025 model, or of any proposal by Donadi or Hossenfelder.
 
 ## 1. What ran
 
@@ -51,7 +51,7 @@ Several features are noteworthy:
 1. **The excess spans the whole shot.** On most qubits the covariance at lags 2 to 8 is about as large as at lag 1. For qubit 149 in A0, for example, it is 0.0078 at lag 1 and 0.0076 to 0.0085 at lags 2 to 8. Renewal persistence gives `d_lag2 = d_lag1^2`, about 2e-5 here, so it cannot produce this. Centering by the mean at each shot index leaves the excess unchanged, so it varies from shot to shot rather than drifting across the job.
 2. **At the 41.4 µs gap the lag spectrum decays.** It falls over two to three records, a lifetime of order 100 µs.
 3. **Long runs of "1" are asymmetric.** In A0, shots containing at least 10 consecutive "1" readings exceed a within-shot shuffled reference on every qubit: 3.0% to 4.1% of shots against 2.8% to 3.6%. Shots with 10 consecutive "0" readings match their reference within 0.3 percentage points (exploratory; `analysis/cloud_run_diagnostics.py`, output `diagnostics_exploratory.json` in the run directory). A detector-anchored hidden variable would produce runs of both values equally. The asymmetry instead fits episodes in which the qubit reads "1" persistently for about 100 µs, such as leakage out of the qubit levels.
-4. **Two qubits deviate at lag 1.** Qubit 11 shows a negative lag-1 covariance (-0.0044 in A0, -0.0020 at 41.4 µs) on top of a positive background. Qubit 109 shows a lag-1 excess of about 0.007 over its background. Neither is explained here.
+4. **Two qubits deviate at lag 1.** Qubit 11 shows a negative lag-1 covariance (-0.0044 in A0, -0.0020 at 41.4 µs) on top of a positive background. Qubit 109 shows a lag-1 excess of about 0.007 over its background. Neither is explained here. (Explained in Section 14, 25 December 2026: an error of the two-pulse step.)
 
 ## 5. Status
 
@@ -65,7 +65,7 @@ This section was added on 15 October 2026 after the results above. Its tests and
 2. **The failures persist.** After the previous five readouts all read "1", a "1, 1" flip failure occurs in 5% to 24% of cases, against 1.6% to 5.6% after a single "1". A state that reads "1" and ignores the pulses persists over several readouts. Qubits 154 and 149 have the highest rates after a single "1" (5.6% and 5.2%), and also the largest shot-wide covariance and the worst repeatability.
 3. **A three-level model fits the 1.44 µs gap.** The model adds a leaked level to quantum mechanics, with no hidden variable: the level reads "1", is entered during readouts and decays back to |1>. Fitted by maximum likelihood to the first 400 parameter sets and 200 shots of B0 (5.1e6 records per qubit, about 15% of the chain), it gives leak-in probabilities of 5.3e-5 to 1.8e-3 per readout and leaked lifetimes of 53 to 107 µs. On qubit 154 the leaked level reads "1" only 74% of the time. On one synthetic chain of the same size, the fit returns five of the six parameters within 5% and the smaller leak-in probability within 26% (`analysis/cloud_run_leakage_recovery.json`). At the 1.44 µs gap it reproduces the A0 covariance at lags 2 to 8 on every qubit, with mean differences between -0.0004 and 0.0008.
 4. **The model is incomplete at longer gaps.** It under-predicts the lag-2 to lag-8 covariance by 0.0006 to 0.0027 at 5.44 µs and by 0.0003 to 0.0016 at 41.4 µs, on every qubit. The leakage therefore depends less on the number of readouts than a model of leakage caused only by readouts allows.
-5. **Two qubits show lag-1 effects of opposite sign.** Beyond the model, qubit 11 shows a lag-1 covariance of -0.0080 ± 0.0004 at 1.44 µs (-0.0019 ± 0.0011 at 41.4 µs), and qubit 109 shows +0.0070 ± 0.0004 (+0.0062 ± 0.0011). Neither shows a cusp in the shape fit, so both are conventional readout memory at a fixed angle. Pooled over qubits, the lag-1 residual at 1.44 µs is -0.0002 ± 0.0001, near zero largely because these two offset each other; at 5.44 and 41.4 µs it is +0.0018 ± 0.0002 and +0.0027 ± 0.0004. It is therefore not a valid limit on persistence.
+5. **Two qubits show lag-1 effects of opposite sign.** Beyond the model, qubit 11 shows a lag-1 covariance of -0.0080 ± 0.0004 at 1.44 µs (-0.0019 ± 0.0011 at 41.4 µs), and qubit 109 shows +0.0070 ± 0.0004 (+0.0062 ± 0.0011). Neither shows a cusp in the shape fit, so both are conventional. (Corrected 25 December 2026: the earlier text called them readout memory. The same angle scan shows a second harmonic of their size, which makes them an error of the pulse step; Section 14.) Pooled over qubits, the lag-1 residual at 1.44 µs is -0.0002 ± 0.0001, near zero largely because these two offset each other; at 5.44 and 41.4 µs it is +0.0018 ± 0.0002 and +0.0027 ± 0.0004. It is therefore not a valid limit on persistence.
 
 A follow-up that tags leakage directly is designed in `notes/CLOUD_RUN_FOLLOWUP_DESIGN.md`.
 
@@ -94,13 +94,13 @@ Amplitude terms were at most 4.7e-5, and the phase check was clean (largest `sqr
    | 109 | +0.0060 ± 0.0004 (flagged) | +0.0065 ± 0.0006 (flagged) | +0.0125 ± 0.0020 (flagged) |
    | 89 | -0.0001 ± 0.0004 (2.1e-3) | +0.0007 ± 0.0006 (3.6e-3) | +0.0036 ± 0.0019 (1.3e-2) |
 
-   Values in parentheses are five-sigma upper limits for qubits within five standard errors of zero, except qubit 149 at 1.44 µs, where the parenthesis gives the significance. At 41.4 µs, 11% to 19% of checks follow neither the normal nor the leaked pattern (1.1% to 4.3% at 1.44 µs), so leaked blocks that lose a "1" to T1 decay can pass as clean; qubit 109's rise to +0.0125 (3.1 combined standard errors above 1.44 µs) carries that caveat. As expected, qubits 11 and 109 carry readout memory of opposite signs. Qubit 154 also turns negative once its leakage is removed, and qubit 149 is negative at 3.9 standard errors.
+   Values in parentheses are five-sigma upper limits for qubits within five standard errors of zero, except qubit 149 at 1.44 µs, where the parenthesis gives the significance. At 41.4 µs, 11% to 19% of checks follow neither the normal nor the leaked pattern (1.1% to 4.3% at 1.44 µs), so leaked blocks that lose a "1" to T1 decay can pass as clean; qubit 109's rise to +0.0125 (3.1 combined standard errors above 1.44 µs) carries that caveat. As expected, qubits 11 and 109 carry covariances of opposite signs. (Corrected 25 December 2026: the earlier text called these readout memory; they are errors of the pulse step, and qubit 109's rise at 41.4 µs is not established. Section 14.) Qubit 154 also turns negative once its leakage is removed, and qubit 149 is negative at 3.9 standard errors.
 3. **S3: no structure within blocks.** Clean lag-2 and lag-3 covariances are within 0.0015 of zero at 1.44 µs on every qubit.
-4. **S4: leakage enters during idle time as well as during readouts.** When the readout rate falls by a factor of 3.8 from T0 to T1, the leaked-check fraction changes by factors of 0.59 to 1.28. It is 0.13% to 1.22% of checks. By the pre-registered rule this reads as leakage that follows elapsed time. The rule assumed a steady leaked population, however, and each shot starts unleaked: a T0 shot lasts about 95 µs, comparable to the leak lifetimes. A one-level model with that buildup (exploratory, `analysis/cloud_run_diagnostics.py`) predicts factors of 0.35 to 0.59 if leakage enters only during readouts and 1.3 to 2.2 if it enters only with elapsed time, for lifetimes of 20 to 120 µs. At each qubit's measured lifetime the observed factor lies between, so both contribute. Persistence after two leaked checks gives leak lifetimes of 9 to 75 µs at T0 and 23 to 124 µs at T1. These are lower limits, because false flags and imperfect detection of the leaked level shorten the apparent persistence. At 41.4 µs, T1 decay during the 40 µs delays raises the fraction of checks in neither pattern from 1.1% to 4.3% (at T0) to 11% to 19%, so T2's leak flags are not interpretable. The design did not anticipate this.
+4. **S4: leakage enters during idle time as well as during readouts.** When the readout rate falls by a factor of 3.8 from T0 to T1, the leaked-check fraction changes by factors of 0.59 to 1.28. It is 0.13% to 1.22% of checks. By the pre-registered rule this reads as leakage that follows elapsed time. The rule assumed a steady leaked population, however, and each shot starts unleaked: a T0 shot lasts about 95 µs, comparable to the leak lifetimes. A one-level model with that buildup (exploratory, `analysis/cloud_run_diagnostics.py`) predicts factors of 0.35 to 0.59 if leakage enters only during readouts and 1.3 to 2.2 if it enters only with elapsed time, for lifetimes of 20 to 120 µs. At each qubit's measured lifetime the observed factor lies between, so both contribute. Persistence after two leaked checks gives leak lifetimes of 9 to 75 µs at T0 and 23 to 124 µs at T1. These are lower limits, because false flags and imperfect detection of the leaked level shorten the apparent persistence. At 41.4 µs, T1 decay during the 40 µs delays raises the fraction of checks in neither pattern from 1.1% to 4.3% (at T0) to 11% to 19%, so T2's leak flags are not interpretable. The design did not anticipate this. (25 December 2026: false flags also inflate the 5.44 µs fractions; Section 14.3 gives onsets corrected for them.)
 
 What follows for the completions:
 
-1. **Detector-anchored completion.** On qubits 21 and 89, the clean neighbor covariance at 1.44 µs is consistent with zero, and five-sigma limits of `w_D < 2.8e-3` and `< 2.1e-3` follow for those readouts. At 5.44 µs, qubits 21, 154, 149 and 89 give limits of 1.6e-3 to 4.2e-3. These fixed-angle limits assume that conventional lag-1 contributions on a qubit are not negative. Qubits 11, 154 and 149 show that negative contributions occur on this device, so the shape-fit limit of Section 3 (`w_D < 5.6e-3`, pooled) remains the one that needs no such assumption.
+1. **Detector-anchored completion.** On qubits 21 and 89, the clean neighbor covariance at 1.44 µs is consistent with zero, and five-sigma limits of `w_D < 2.8e-3` and `< 2.1e-3` follow for those readouts. At 5.44 µs, qubits 21, 154, 149 and 89 give limits of 1.6e-3 to 4.2e-3. These fixed-angle limits assume that conventional lag-1 contributions on a qubit are not negative. Qubits 11, 154 and 149 show that negative contributions occur on this device, so the shape-fit limit of Section 3 (`w_D < 5.0e-3`, pooled; corrected 21 December 2026 from 5.6e-3) remains the one that needs no such assumption.
 2. **Qubit-anchored completion.** The follow-up was not designed to test it, and the main-run limits stand.
 3. **Against the design's expectations.** S1 vanished at 1.44 µs (judged about 60% likely) and at 5.44 µs (about 40%). S2 was nonzero on qubits 11 and 109 (about 85%). Leakage met the rule's criterion for following elapsed time, against an even chance of following readouts; allowing for the buildup within a shot, readouts and idle time both contribute (item 4).
 
@@ -128,7 +128,7 @@ Several features are noteworthy:
    | 2 | -0.0017 ± 0.0009 | 3.0e-3 |
    | 6 | +0.0051 ± 0.0009 (flagged) | |
 
-   The pooled value is +0.0017 ± 0.0004. Only qubit 6 is beyond five standard errors; qubits 124 and 144 are at 3.8 and 4.0. At a fixed angle these positive values are readout memory or detector-anchored persistence, and only a shape scan on these qubits would separate them. On ibm_kingston, positive memory appeared on one qubit (109), alongside negative memory on three others.
+   The pooled value is +0.0017 ± 0.0004. Only qubit 6 is beyond five standard errors; qubits 124 and 144 are at 3.8 and 4.0. At a fixed angle these positive values can be conventional or detector-anchored persistence. On ibm_kingston a positive value appeared on one qubit (109), alongside negative values on three others. (Corrected 25 December 2026: the earlier text called the conventional part readout memory and said that only a shape scan would separate the two. The November chains separate them without one; Section 14.)
 4. **Allowance.** The rolling 28-day window then stood at 595 s consumed and 5 s remaining; these charges leave it on 12 November 2026.
 
 ## 9. Paid ibm_fez repeat (pre-registered)
@@ -152,9 +152,9 @@ The author raised the instance's cost limit to $250. The same job then ran as db
 
 All values are clean neighbor covariances. The pre-registered readings give the following:
 
-1. **Reproducible.** On every qubit, G0 agrees with F0 within 1.43 combined standard errors. The positive covariance on qubits 124, 144 and 6 is confirmed at 6.4, 8.5 and 8.2 standard errors. Qubit 2 is reproducibly negative, at -4.6 standard errors in G0, so its readout memory is conventional.
-2. **Level with spacing.** From G0 to G1 the six qubits change by +1.39, +2.03, +1.31, -1.18, +0.58 and +0.56 combined standard errors (qubits 124, 26, 86, 144, 2 and 6), and none rises by the threshold of three fixed in advance. The rule fixed in advance therefore excludes the detector-anchored completion on none of them. A level value fits both conventional readout memory and a persistence time much longer than 5 µs. Only a shape scan on these qubits can separate the two.
-3. **S1 and S4 hold.** The clean cross-block covariance is consistent with zero at both spacings (-0.0003 ± 0.0002 and +0.0003 ± 0.0003). Leaked checks are 0.18% to 0.74% at both spacings. The G1-to-G0 ratio of 0.99 to 1.87 per qubit is closer to the buildup model's prediction for leakage that enters with elapsed time (1.3 to 2.3) than for leakage only during readouts (0.34 to 0.59).
+1. **Reproducible.** On every qubit, G0 agrees with F0 within 1.43 combined standard errors. The positive covariance on qubits 124, 144 and 6 is confirmed at 6.4, 8.5 and 8.2 standard errors. Qubit 2 is reproducibly negative, at -4.6 standard errors in G0, so its covariance is conventional.
+2. **Level with spacing.** From G0 to G1 the six qubits change by +1.39, +2.03, +1.31, -1.18, +0.58 and +0.56 combined standard errors (qubits 124, 26, 86, 144, 2 and 6), and none rises by the threshold of three fixed in advance. The rule fixed in advance therefore excludes the detector-anchored completion on none of them. A level value fits both a conventional cause and a persistence time much longer than 5 µs. (Corrected 25 December 2026: a pulse-step error is level by construction, because the added delay precedes both pulses. The November chains exclude persistence as the whole carrier on these qubits; Section 14.)
+3. **S1 and S4 hold.** The clean cross-block covariance is consistent with zero at both spacings (-0.0003 ± 0.0002 and +0.0003 ± 0.0003). Leaked checks are 0.18% to 0.74% at both spacings. The G1-to-G0 ratio of 0.99 to 1.87 per qubit is closer to the buildup model's prediction for leakage that enters with elapsed time (1.3 to 2.3) than for leakage only during readouts (0.34 to 0.59). (25 December 2026: these are raw flag ratios. On qubit 124 the ratio of 1.87 falls to 0.70 once false flags are removed; Section 14.3.)
 
 
 ## 10. Eigenstate repeat/flip on ibm_fez, 19 November 2026 (pre-registered)
@@ -214,7 +214,7 @@ Several features are noteworthy:
    - Qubit 114 has no equator covariance and the largest negative eigenstate reading.
    - Qubits 6 and 59 are positive in both.
 
-   The equator covariance does not separate memory from persistence, so this is no contradiction, but the October equator values would not have predicted the eigenstate readings.
+   The equator covariance does not separate memory from persistence, so this is no contradiction, but the October equator values would not have predicted the eigenstate readings. (25 December 2026: the eigenstate readings are withdrawn, Section 13, and the equator covariance is a pulse-step error, Section 14.)
 3. The repeat fidelities on the clean mask are 0.9846 to 0.9933 and the flip fidelities 0.9797 to 0.9910. On the secondary fidelity rule, repeat fidelity falls below the null on qubits 144 and 50, and flip fidelity on qubit 50.
 4. The in-run assignment errors from AS are e0 = 0.12% to 0.67% and e1 = 0.34% to 1.16%. Leaked checks are 0.17% to 1.56% (qubit 23 highest), and 92.5% to 95.9% of blocks are clean.
 5. The checks are clean. The amplitude terms are at most 3.3e-5, and the phase check's largest harmonic above order 2 is 2.42 (flag at 5).
@@ -361,6 +361,8 @@ The pre-registered pooled readings stand: heralding lowers e1, and the pooled pa
 
 ## 13. Reanalysis of E0 and E0R with a memoryless readout instrument, 20 November 2026
 
+**Corrected 25 December 2026 (Section 14.4).** Items 1 to 3 of Section 13.2 carry corrections in brackets: the limits there are statistical only, the implied T1 used the wrong time base, and part of the state-changing misreads on two qubits are failed flips. The repetition-code numbers of Section 13.4 are replaced.
+
 An outside referee report (20 November 2026) showed that the in-chain estimator of Sections 10.5 and 11 is biased. Its simulator lets a |1> decay only after the readout has reported it, so a decay during the readout (report "0", state |0>) counts as a misread that leaves |1>. A misread that leaves |1> is followed by a failed flip at P, while a decay is followed by a successful one, so the estimator turns decay into a low in-chain e1 and a positive contrast deviation. On memoryless synthetic chains of the E0R size with part of each period's decay early in the readout (T1 100 to 200 µs), it returns in-chain e1 shifts of -0.13 to -0.33 points and "negative memory" at z of 5.6 to 9.9 (`analysis/cloud_run_eig_instrument_legacy.json`, from `analysis/cloud_run_eig_instrument.py legacy`).
 
 The reanalysis was chosen after the E0, E0R and AH data and that report. Its model, synthetic tests and reading rule were committed (66ef280) before it was applied to the records (7a0b555). Outputs: `instrument_reading.json` and `instrument_derived.json` in each run directory, and `instrument_reading_gdn0.005.json` and `_gdn0.05.json` for E0R.
@@ -383,7 +385,7 @@ The reanalysis was chosen after the E0, E0R and AH data and that report. Its mod
 | 144 (control) | E0 | +0.0052 ± 0.0002 | -1.0 ± 0.7 | -0.5 ± 0.4 | +0.09 ± 0.05 |
 | | E0R | +0.0055 ± 0.0004 | +1.1 ± 1.2 | 0.0 ± 0.9 | +0.04 ± 0.06 |
 | 6 (control) | E0 | +0.0051 ± 0.0002 | +0.5 ± 0.1 | 0.0 ± 0.6 | -0.05 ± 0.03 |
-| | E0R | +0.0055 ± 0.0004 | +0.8 ± 0.2 | +0.5 ± 0.2 | -0.03 ± 0.03 |
+| | E0R | +0.0055 ± 0.0004 | +0.8 ± 0.2 | +0.4 ± 0.2 | -0.03 ± 0.03 |
 | 50 | E0 | -0.0013 ± 0.0002 | +0.3 ± 0.1 | -0.3 ± 0.2 | 0.00 ± 0.03 |
 | | E0R | -0.0012 ± 0.0004 | +0.4 ± 0.1 | -0.1 ± 0.8 | -0.03 ± 0.03 |
 | 23 | E0 | 0.0000 ± 0.0002 | -2.0 ± 0.4 | +1.7 ± 0.5 | +0.07 ± 0.04 |
@@ -397,9 +399,9 @@ The reanalysis was chosen after the E0, E0R and AH data and that report. Its mod
 
 Several features are noteworthy:
 
-1. Eigenstate memory stays below 3e-4 on every qubit in both runs (largest m1 = (-2.8 ± 0.9)e-4, qubit 23, E0R), with 3-sigma upper limits below 5.5e-4. The rule flags m1 of +0.3e-4 to +0.6e-4 on qubits 6, 50 and 132 in E0 and +0.8e-4 on qubit 6 in E0R, all where the state-preserving e1 sits near zero, and qubit 23 in E0 (m1 = -2.0e-4, m0 = +1.7e-4), which E0R does not repeat under the rule. On the looser prev mask m0 reaches +7e-4 on qubit 6 and +4e-4 on qubit 23, from leaks that start inside the block.
-2. The equator covariance of the same shots does not reach the eigenstate readouts. A readout that tends to repeat its report gives m0 - m1 = 2D; on the four qubits with equator covariance (124, 144, 6, 59) m0 - m1 is at most 1.1e-4 in magnitude, against 2D of 7.0e-3 to 1.2e-2.
-3. On qubits 124, 6, 50 and 132 nearly every misread of |1> changes the state (state-preserving share below 7%); the share is about 30% on qubit 23 and 42% to 70% on qubits 144, 59 and 114. A |1> held through one more period gains 0.84% to 1.91% of state-flipping error, which read as decay implies T1 of 72 to 165 µs, 0.55 to 1.14 times the calibration values.
+1. Eigenstate memory stays below 3e-4 on every qubit in both runs (largest m1 = (-2.8 ± 0.9)e-4, qubit 23, E0R), with 3-sigma upper limits below 5.5e-4 [statistical only; with model systematics the limits are 1.4e-3 for |0> and 0.9e-3 for |1>, Section 14.4]. The rule flags m1 of +0.3e-4 to +0.6e-4 on qubits 6, 50 and 132 in E0 and +0.8e-4 on qubit 6 in E0R, all where the state-preserving e1 sits near zero, and qubit 23 in E0 (m1 = -2.0e-4, m0 = +1.7e-4), which E0R does not repeat under the rule. On the looser prev mask m0 reaches +7e-4 on qubit 6 and +4e-4 on qubit 23, from leaks that start inside the block.
+2. The equator covariance of the same shots does not reach the eigenstate readouts [because it is an error of the pulse step that vanishes, or mostly vanishes, for flips and repeats; Section 14.1]. A readout that tends to repeat its report gives m0 - m1 = 2D; on the four qubits with equator covariance (124, 144, 6, 59) m0 - m1 is at most 1.1e-4 in magnitude, against 2D of 7.0e-3 to 1.2e-2.
+3. On qubits 124, 6, 50 and 132 nearly every misread of |1> changes the state (state-preserving share below 7%); the share is about 30% on qubit 23 and 42% to 70% on qubits 144, 59 and 114. A |1> held through one more period gains 0.84% to 1.91% of state-flipping error, which read as decay implies T1 of 72 to 165 µs, 0.55 to 1.14 times the calibration values. [Corrected: the decay per period is d1r - d0r, 1.2% to 2.5%, which implies T1 of 55 to 118 µs, 0.45 to 0.84 of calibration. On qubits 6 and 50 a large part of the state-changing misreads are failed flips, not decay; Section 14.4.]
 4. In-chain readouts of a fresh |1> match the run's AS to within 0.23 points, with either sign; beyond 3 standard errors only on qubit 59 (E0), 23 (E0R) and 132 (both runs, -0.13 and -0.12).
 5. Fit quality: the memoryless fits give deviances of 21 to 288 on 17 degrees of freedom on prev_next and fail a goodness-of-fit test on most qubits; with memory freed, 18 to 230 on 15, and the largest pattern-frequency difference is 1.5e-4.
 6. Changing the fixed leak return from 0.015 to 0.005 or 0.05 moves m_s on prev_next by at most 5e-5 in E0R and changes no reading.
@@ -410,9 +412,66 @@ Several features are noteworthy:
 2. The in-chain reading and the first-readout offset (Sections 10.5 and 11): biased by decay during the readout, as above. E0R used the same estimator, so its replication shows that the statistic repeats.
 3. The secondary AH comparison with E0R's in-chain e1 (Section 12.1, item 3): the in-chain value is from the withdrawn estimator.
 
-What stands: the equator covariance of the same shots and its five-week repeat on the controls; the AH readings and the drift of first-readout calibrations; all October results.
+What stands: the equator covariance of the same shots and its five-week repeat on the controls; the AH readings and the drift of first-readout calibrations; all October results. (25 December 2026: the October values stand; their reading as memory does not. Section 14.)
 
 ### 13.4 Repetition-code estimate, updated
 
+**Replaced 25 December 2026 (Section 14.5).** The decoder graph of this version allowed data errors in the final layer, where the simulation has none. The leakage factor at d = 7 is 7.4, not 8.5.
+
 `analysis/qec_memory_impact.py` now compares each case with a rate-matched control (independent errors at the same average misread rate). Readout memory of 0.2% and 0.4%, 4 to 7 times the upper limits above, gives ratios of 0.88 to 1.19, within 2.1 standard errors of 1. Leakage at the reference values gives 8.5 ± 0.9 times the matched control at d = 7 (11.3 times the static reference), and 3.1 to 18.5 across the sweep.
 
+## 14. The equator covariance is an error of the pulse step, 25 December 2026
+
+An internal review on 24 December 2026 re-analyzed the raw records without sight of the earlier conclusions. It changes the reading of the main lag-1 result and corrects several numbers. Every analysis in this section was chosen after seeing the data. No new data were taken, and no pre-registered statistic or reading changes its value. The numbers come from these saved outputs:
+
+- `analysis/cloud_run_step_angle.json`: angle dependence, equator against poles, step context.
+- `analysis/cloud_run_main_recheck.json`: checks of the October main run.
+- `analysis/cloud_run_leak_onset.json`: leak onsets corrected for false flags.
+- `analysis/cloud_run_eig_systematics.json` and `instrument_derived.json` in each November run directory: eigenstate limits and T1.
+- `analysis/qec_memory_impact.json`: the corrected repetition-code simulation.
+
+### 14.1 What is withdrawn
+
+The statement that the clean lag-1 covariance of superposition readouts is readout memory is withdrawn (Sections 6, 7, 8, 9 and 10.3, in part repeated in Section 13). The measured covariances stand. What produces them is an error of the two sx pulses before each readout that depends on their relative phase phi.
+
+The argument is short. Let T(phi) be half the difference of the mean outcome after a "0" and after a "1"; an ideal chain gives T = -cos(phi). If each of the two pulses acts as one fixed linear map on the qubit and its environment, T contains only a constant, cos(phi) and sin(phi), whatever the readout or the environment remembers. A second harmonic therefore requires that a pulse's action depends on its phase relative to the other pulse, or coherence with a third level. An error of the form D sin^2(phi) has a cos(2 phi) coefficient of -D/2, is largest for equal superpositions, and vanishes for flips and repeats.
+
+### 14.2 Evidence
+
+1. **The October angle scan contains the second harmonic.** The cos(2 phi) coefficients in B0 reach +0.0040 on qubit 11 and -0.0035 on qubit 109 (zero on all six qubits: chi^2 = 470 for 6). They follow -D_clean/2 from the separate run T0 with a slope of 1.03 ± 0.06. Orders 3 and 4 are consistent with zero. The one-step effect at the poles is below 0.001 on every qubit.
+2. **On ibm_fez the equator and the poles disagree.** With fixed pulse maps, D equals the mean of the repeat and flip transfers. In E0 the difference is +0.0032, +0.0049, +0.0035 and +0.0052 on qubits 124, 144, 6 and 59 (14 to 22 standard errors) and -0.0020 on qubit 50 (9 standard errors). E0R repeats all five.
+3. **Two forms of memory are excluded directly.** A readout that repeats or inverts its report would lose half its covariance on pairs whose second readout the flips verify; the measured loss, in units of that prediction, is 0.02 ± 0.06 on ibm_fez and -0.06 ± 0.12 on ibm_kingston. A persistence that acts only between two equator readouts predicts no covariance after a flip step; on qubits 124, 144, 6 and 59 it is +0.0049 ± 0.0002 after a flip and +0.0048 ± 0.0001 after a balanced step.
+
+Limits of this reading:
+
+1. **The cause is not established.** A field of the first pulse that persists under the second is the leading candidate, and interference between closely spaced pulses is known on an IBM processor (Vezvaee et al., arXiv:2407.14782) and elsewhere (Hyyppä et al., arXiv:2402.17757). A scan of a gap between the two pulses would test it.
+2. **On ibm_fez part of the covariance is also present at the poles,** 36% to 41% of D on qubit 6. Simulated leakage and relaxation explain only part of it. No angle scan was run on ibm_fez.
+3. **The argument has assumptions.** It assumes pulses that do not depend on their absolute phase, and memory that acts linearly on the state.
+
+For the completions, the after-flip result in evidence item 3 bounds the detector-anchored one: as the whole carrier of the equator covariance on the four ibm_fez qubits, it is excluded. This holds for the construction of the theory note only, assumes that no conventional angle dependence cancels a persistence signal, and is not a test of superdeterminism in general. The limits of Section 3 are unchanged.
+
+### 14.3 Leakage, corrected for false flags
+
+A check can read "1, 1, 1" without leakage, through two relaxations or one misread flip. Such false flags are 3% to 47% of flagged checks at the short period in T0 and G0 and 7% to 69% at 5.4 µs. A likelihood fit that includes them gives the onset per step:
+
+1. From the short to the 5.4 µs period the onset changes by factors of 0.89 to 3.4 per qubit, where leakage per step alone would give 1 and leakage in proportion to time 3.8 to 3.9.
+2. It rises beyond 3 standard errors in two estimators on eight of the twelve October qubits, and on six of them also beyond the 14% scatter between runs. Qubits 154, 89 and 124 show no significant rise.
+3. Leaked states last 23 to 88 µs on average at the short period. A qubit that ends one shot leaked starts the next one leaked with a pooled probability of 14.5% ± 0.6% in T0, 5.1% ± 0.7% in G0, 3.6% ± 0.1% in E0 and 7.4% ± 0.3% in E0R. The assumption that each shot starts unleaked (Sections 7 and 9) holds only approximately.
+
+### 14.4 Eigenstate readouts
+
+1. **Limits with systematics.** The fitted one-step terms stay below 3e-4. Including the misfit and the spread among model variants and masks, the 3-sigma limits are 1.4e-3 for |0> and 0.9e-3 for |1>, both set by qubit 23. On the other qubits they are at most 1.2e-3 and 7.3e-4. This rule was chosen after the data. On qubit 6, m1 = +0.6e-4 remains at 4.2 standard errors with both runs combined; it is not read as memory, because a difference between keep and flip steps would look the same.
+2. **T1 in the chain.** The earlier formula used one full period for a decay probability that did not cover it. The decay per period is 1.2% to 2.5%, a T1 of 55 to 118 µs, 0.45 to 0.84 of the calibration values.
+3. **Misreads of |1>.** On qubits 124, 6, 50 and 132 at least 93% of them change the state. Decay during the readout is 79% to 85% of the misreads on 124 and 132, 58% to 59% on 50 and about half on 6, with failed flips as most of the rest.
+4. **Heralding (Section 12).** The pre-registered verdict stands as recorded. Of qubit 6's 0.95 points, the herald accounts for 0.16 and a difference between two jobs for 0.79 ± 0.09. Within the same shots, heralding lowers e0 and e1 alike, by 0.14 ± 0.01 points.
+
+### 14.5 Repetition-code simulation
+
+`analysis/qec_memory_impact.py` gave its decoder data errors in the final layer, where the simulation has none. With the graph corrected:
+
+1. Leakage at the reference values multiplies the logical error rate by 7.4 ± 0.1 at d = 7 against the rate-matched control (8.5 ± 0.9 before), and by 2.9 to 16 across the variations of rate and episode length.
+2. A readout memory of 0.4% changes it by at most 3% for d rounds with reset and by at most 9% in all cases simulated.
+3. A decoder that knows the leakage rates lowers the reference factor to 0.87 at 7 rounds and 1.9 at 70.
+4. The onsets measured per qubit give factors of 2.4 to 7.9 for a 1.4 µs round if leakage is equally likely from |0> and |1>, and 1.3 to 2.6 if most of it comes from |1>.
+
+The model has no two-qubit gate errors and no leakage of data qubits.

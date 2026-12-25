@@ -1,5 +1,7 @@
 # Follow-up design: leak-tagged chains on ibm_kingston
 
+**Note, 25 December 2026.** This design was fixed before its data and is unchanged. Where it expects or discusses "readout memory" as the conventional source of a lag-1 covariance, the later analysis finds an error of the two-pulse step instead (`notes/CLOUD_RUN_RESULTS.md` Section 14). The decision rules and their outcomes are not affected.
+
 Draft, 15 October 2026. This design and its analysis code were committed before any follow-up data existed (commit 992b41a). The follow-up ran on ibm_kingston on 15 October 2026. Its records are in `data/cloudrun/2026-10-15_followup/`, and its results are in Section 7 of `notes/CLOUD_RUN_RESULTS.md`. Companion code:
 - `analysis/cloud_run_followup.py`: chain settings, a three-level simulation, the tagged statistics and design checks; writes `analysis/cloud_run_followup.json`.
 - `analysis/cloud_run_circuits.py`, `analysis/cloud_run_analyze.py` and `analysis/cloud_run_submit.py`: the `tagged` chain kind, its analysis and `--job followup`.

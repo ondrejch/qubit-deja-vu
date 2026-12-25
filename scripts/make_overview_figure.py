@@ -281,13 +281,13 @@ def build_panel_c():
     out = [
         '<g id="panel-c">',
         f'<rect x="{X0}" y="{Y0}" width="{W}" height="{H}" rx="8" fill="#ffffff" stroke="#d5dfe6" stroke-width="1.2"/>',
-        f'<text class="panel-title" x="{X0 + 16}" y="{Y0 + 23}">C. Clean neighbor readout memory D across 12 Heron qubits (S2)</text>',
-        f'<text class="panel-sub" x="{X0 + 16}" y="{Y0 + 41}">Lag-1 covariance in leak-free blocks (whiskers: \u00b15 SE; |z| &gt; 5 flagged as readout memory)</text>',
+        f'<text class="panel-title" x="{X0 + 16}" y="{Y0 + 23}">C. Clean neighbor covariance D across 12 Heron qubits (S2)</text>',
+        f'<text class="panel-sub" x="{X0 + 16}" y="{Y0 + 41}">Lag-1 covariance in leak-free blocks (whiskers: \u00b15 SE; |z| &gt; 5 read as pulse-step error)</text>',
         # Legend row
         f'<rect x="{X0 + 16}" y="{Y0 + 52}" width="10" height="10" rx="2" fill="#0b6772"/>',
         f'<text class="legend-txt" x="{X0 + 30}" y="{Y0 + 61}">|z| \u2264 5 (1.4 \u00b5s)</text>',
         f'<rect x="{X0 + 125}" y="{Y0 + 52}" width="10" height="10" rx="2" fill="#c26700"/>',
-        f'<text class="legend-txt" x="{X0 + 139}" y="{Y0 + 61}">|z| &gt; 5 memory (1.4 \u00b5s)</text>',
+        f'<text class="legend-txt" x="{X0 + 139}" y="{Y0 + 61}">|z| &gt; 5 (1.4 \u00b5s)</text>',
         f'<circle cx="{X0 + 286}" cy="{Y0 + 57}" r="3.6" fill="#ffffff" stroke="#16232d" stroke-width="1.4"/>',
         f'<text class="legend-txt" x="{X0 + 295}" y="{Y0 + 61}">fez F0 open-plan (1.39 \u00b5s)</text>',
         f'<polygon points="{X0 + 448},{Y0 + 52.5} {X0 + 452.5},{Y0 + 57} {X0 + 448},{Y0 + 61.5} {X0 + 443.5},{Y0 + 57}" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/>',
@@ -424,7 +424,7 @@ svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 652" width="
   <!-- Header -->
   <text class="eyebrow" x="26" y="30">QUBIT-DEJA-VU · IBM QUANTUM HERON RUNS (15-16 OCT 2026) · PRE-REGISTERED DESIGNS</text>
   <text class="main-title" x="26" y="55">Time-Correlated Readout Errors on 12 IBM Heron Qubits</text>
-  <text class="main-sub" x="26" y="76">Reset-free chains of up to 66 readouts/shot screen for readout memory and bound persistent hidden states</text>
+  <text class="main-sub" x="26" y="76">Reset-free chains of up to 66 readouts/shot screen for correlated readout errors and bound persistent hidden states</text>
 
   <!-- Top-right summary badges for the two completions -->
   <g id="header-badges">

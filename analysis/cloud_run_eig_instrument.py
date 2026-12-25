@@ -49,10 +49,13 @@ during a readout and decay before it are therefore the same thing to these
 data. A failed or spurious pulse is likewise identical to a readout that
 reports, and moves to, the other level, so pulse errors are carried by d too,
 which therefore takes its own values at the flip steps (d0, d1) and at the
-repeat step R (d0r, d1r). Quantities reported as results do not depend on the gauge: m0, m1, e0,
-e1 and the composite misread of a fresh |1> (a flip step after a readout that
-left |0> and reported "0", reporting "0"), which is the in-chain counterpart of
-the first-readout AS e1.
+repeat step R (d0r, d1r). The composite misread of a fresh |1> (a flip step
+after a readout that left |0> and reported "0", reporting "0"), the in-chain
+counterpart of the first-readout AS e1, does not depend on the gauge. m0 and
+m1 depend on it at second order: placing the transitions before instead of
+after the report moves m1 by up to 1.0e-4 (qubits 114 and 144). This, other
+leak models and the misfit are carried by the limits of
+cloud_run_eig_systematics.py.
 
 Reading rule (fixed before the data): per qubit and state, memory is read when
 |m_s| exceeds 3 standard errors on both masks with the same sign. The standard
@@ -393,6 +396,9 @@ def selftest(output: str | None) -> int:
         row["readings"] = {nm: res[f"reading_{nm}"] for nm in ("m0", "m1")}
         results[name] = row
         print(f"  case {i + 1} done in {time.time() - t0:.0f} s", flush=True)
+    t1_rows, t1_failures = t1_selftest()          # rows are saved by analysis/cloud_run_eig_systematics.py
+    print(*(f"  T1 {row}" for row in t1_rows), sep="\n", flush=True)
+    failures += t1_failures
     status = "pass" if not failures else "fail"
     print(f"selftest: {status}", *failures, sep="\n  ")
     if output:
@@ -502,18 +508,65 @@ def analyze(run: str, output: str | None) -> int:
     return 0
 
 
+def decay_per_period(th: dict) -> float:
+    """Probability that a |1> held through one whole period (report to report) decays, d1r - d0r.
+
+    d1r collects every way a |1> kept by the repeat step R is reported "0" and left in |0>: decay after
+    the previous report, decay during the readout, and a pulse error at R. d0r is the same for |0>, where
+    only the pulse error and excitation contribute, so d1r - d0r removes the pulse error (and leaves decay
+    minus excitation, a lower value than decay alone). d1r - d1 is not this quantity: d1 already holds the
+    decay between the pulse and the report, so the difference is only the part of the decay before the pulse.
+    """
+    return th["d1r"] - th["d0r"]
+
+
+def implied_t1(decay: float, period_s: float = eig.FEZ_PERIOD_S) -> float:
+    """T1 (s) of a constant decay that empties |1> with probability decay in one period."""
+    return -period_s / math.log1p(-decay) if 0.0 < decay < 1.0 else float("nan")
+
+
+def t1_selftest(shots: int = 120_000) -> tuple:
+    """Synthetic memoryless chains with a known T1 whose decay is split between the time before the pulse
+    (c1) and the readout (d1), with pulse errors and excitation. The T1 of implied_t1 must match the truth
+    within 4 standard errors, and the superseded formula (one period over d1r - d1) must miss it, so that
+    the test would have caught that formula. Returns (rows, failures)."""
+    rows, failures = [], []
+    for i, kw in enumerate((dict(c1=0.0045, d1=0.0045), dict(c1=0.0110, d1=0.0030, eps_f=6e-4, eps_id=6e-4),
+                            dict(c1=0.0060, d1=0.0080, eps_f=1e-3, eps_id=4e-4, d0=3e-4, e1=0.006))):
+        c = pattern_counts(simulate(shots, 9300 + i, **kw))["prev_next"].sum(axis=0)
+        fr = fit(c, "prev_next", memory=True, start=fit(c, "prev_next", memory=False)["theta"])
+        se = fisher_se(fr, "prev_next")
+        p, th = decay_per_period(fr["theta"]), fr["theta"]
+        p_se = math.hypot(se.get("d1r", 0.0), se.get("d0r", 0.0))
+        c0, d0 = kw.get("c0", 1e-4), kw.get("d0", 2e-4)
+        p_true = 1.0 - (1.0 - kw["c1"]) * (1.0 - kw["d1"])
+        t_true, t_new, t_old = (1e6 * implied_t1(v) for v in (p_true, p, th["d1r"] - th["d1"]))
+        rows.append({"true_t1_us": round(t_true, 1), "t1_us": round(t_new, 1), "t1_se_us": round(t_new * p_se / p, 1),
+                     "superseded_formula_t1_us": round(t_old, 1)})
+        if abs(p - (p_true - c0 - d0)) > 4 * p_se:
+            failures.append(f"T1 case {i + 1}: {t_new:.1f} us, truth {t_true:.1f} us")
+        if abs(t_old / t_true - 1.0) < 0.15:
+            failures.append(f"T1 case {i + 1}: the superseded formula is not told apart ({t_old:.1f} us)")
+    return rows, failures
+
+
 def derived(run: str, output: str | None) -> int:
-    """Quantities derived from a saved instrument_reading.json (no refit): per qubit and mask, the 3-sigma
-    upper limit of |m_s|, the largest difference between observed and fitted pattern frequencies (with-memory
-    fit), the state-preserving share of the fresh-|1> misread e1 / (e1 + d1), and the T1 implied by the extra
-    state-flipping error of a |1> held through one more period, -period / ln(1 - (d1r - d1)), against the
-    run-day calibration T1 of the build report (d1r - d1 also contains any pulse error at R)."""
+    """Quantities derived from a saved instrument_reading.json (no refit): per qubit and mask, the statistical
+    3-sigma upper limit of |m_s|, the largest difference between observed and fitted pattern frequencies
+    (with-memory fit), the state-preserving share of the fresh-|1> misread e1 / (e1 + d1), and the decay of a
+    held |1> per period with the T1 it implies, against the run-day calibration T1 of the build report.
+
+    Until 24 December 2026 the T1 was one full period over d1r - d1, which holds only the part of the decay
+    before the pulse, so it came out too long (decay_per_period, t1_selftest)."""
     with open(os.path.join(run, "instrument_reading.json"), encoding="utf-8") as fh:
         fit = json.load(fh)
     with open(os.path.join(run, "report.json"), encoding="utf-8") as fh:
         report = json.load(fh)
     nulls = report["conditions"]["E0"]["per_qubit_null"]
-    out = {"note": "Derived from instrument_reading.json without refitting (analysis/cloud_run_eig_instrument.py derived).",
+    out = {"note": "Derived from instrument_reading.json without refitting (analysis/cloud_run_eig_instrument.py derived). "
+                   "upper_limit_3sigma is statistical only; limits with systematics are in "
+                   "analysis/cloud_run_eig_systematics.json. decay_per_period is d1r - d0r, the decay of a held |1> "
+                   "from report to report with the pulse error removed; without_pulse_correction uses d1r alone.",
            "period_s": eig.FEZ_PERIOD_S, "qubits": {}}
     for i, phys in enumerate(fit["layout"]):
         row = {}
@@ -522,13 +575,16 @@ def derived(run: str, output: str | None) -> int:
             th = {**START, **r["params"], "c0": 0.0, "c1": 0.0}
             c = np.array(r["counts"], float)
             resid = float(np.max(np.abs(c / c.sum() - probs(th, mask))))
-            held = th["d1r"] - th["d1"]
-            t1 = -eig.FEZ_PERIOD_S / math.log1p(-held) if held > 0 else float("nan")
+            decay = decay_per_period(th)
+            t1, t1_raw = implied_t1(decay), implied_t1(th["d1r"])
             cal = nulls[i]["null"]["inputs"]["t1_s"]
             row[mask] = {"upper_limit_3sigma": {nm: round(abs(r[nm]["value"]) + 3 * r[nm]["se"], 6) for nm in ("m0", "m1")},
                          "max_pattern_residual": round(resid, 7),
                          "state_preserving_share_e1": round(th["e1"] / (th["e1"] + th["d1"]), 3),
-                         "held_extra_flip": round(held, 6), "implied_t1_us": round(t1 * 1e6, 1),
+                         "decay_per_period": round(decay, 6),
+                         "calibration_decay_per_period": round(-math.expm1(-eig.FEZ_PERIOD_S / cal), 6),
+                         "implied_t1_us": round(t1 * 1e6, 1),
+                         "implied_t1_us_without_pulse_correction": round(t1_raw * 1e6, 1),
                          "calibration_t1_us": round(cal * 1e6, 1), "implied_over_calibration": round(t1 / cal, 3)}
         out["qubits"][str(phys)] = row
     if output:

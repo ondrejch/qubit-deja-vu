@@ -1,5 +1,5 @@
 {
- "note": "Derived from instrument_reading.json without refitting (analysis/cloud_run_eig_instrument.py derived).",
+ "note": "Derived from instrument_reading.json without refitting (analysis/cloud_run_eig_instrument.py derived). upper_limit_3sigma is statistical only; limits with systematics are in analysis/cloud_run_eig_systematics.json. decay_per_period is d1r - d0r, the decay of a held |1> from report to report with the pulse error removed; without_pulse_correction uses d1r alone.",
  "period_s": 1.388e-06,
  "qubits": {
   "124": {
@@ -10,10 +10,12 @@
     },
     "max_pattern_residual": 3.72e-05,
     "state_preserving_share_e1": 0.06,
-    "held_extra_flip": 0.014403,
-    "implied_t1_us": 95.7,
+    "decay_per_period": 0.020495,
+    "calibration_decay_per_period": 0.014607,
+    "implied_t1_us": 67.0,
+    "implied_t1_us_without_pulse_correction": 65.1,
     "calibration_t1_us": 94.3,
-    "implied_over_calibration": 1.014
+    "implied_over_calibration": 0.711
    },
    "prev_next": {
     "upper_limit_3sigma": {
@@ -22,10 +24,12 @@
     },
     "max_pattern_residual": 4.49e-05,
     "state_preserving_share_e1": 0.058,
-    "held_extra_flip": 0.014426,
-    "implied_t1_us": 95.5,
+    "decay_per_period": 0.020508,
+    "calibration_decay_per_period": 0.014607,
+    "implied_t1_us": 67.0,
+    "implied_t1_us_without_pulse_correction": 65.1,
     "calibration_t1_us": 94.3,
-    "implied_over_calibration": 1.013
+    "implied_over_calibration": 0.71
    }
   },
   "144": {
@@ -36,10 +40,12 @@
     },
     "max_pattern_residual": 0.0001155,
     "state_preserving_share_e1": 0.627,
-    "held_extra_flip": 0.015961,
-    "implied_t1_us": 86.3,
+    "decay_per_period": 0.019354,
+    "calibration_decay_per_period": 0.011193,
+    "implied_t1_us": 71.0,
+    "implied_t1_us_without_pulse_correction": 68.7,
     "calibration_t1_us": 123.3,
-    "implied_over_calibration": 0.7
+    "implied_over_calibration": 0.576
    },
    "prev_next": {
     "upper_limit_3sigma": {
@@ -48,10 +54,12 @@
     },
     "max_pattern_residual": 0.0001057,
     "state_preserving_share_e1": 0.627,
-    "held_extra_flip": 0.015969,
-    "implied_t1_us": 86.2,
+    "decay_per_period": 0.019373,
+    "calibration_decay_per_period": 0.011193,
+    "implied_t1_us": 70.9,
+    "implied_t1_us_without_pulse_correction": 68.7,
     "calibration_t1_us": 123.3,
-    "implied_over_calibration": 0.699
+    "implied_over_calibration": 0.575
    }
   },
   "6": {
@@ -62,10 +70,12 @@
     },
     "max_pattern_residual": 0.000295,
     "state_preserving_share_e1": 0.012,
-    "held_extra_flip": 0.009854,
-    "implied_t1_us": 140.2,
+    "decay_per_period": 0.011943,
+    "calibration_decay_per_period": 0.006546,
+    "implied_t1_us": 115.5,
+    "implied_t1_us_without_pulse_correction": 111.0,
     "calibration_t1_us": 211.3,
-    "implied_over_calibration": 0.663
+    "implied_over_calibration": 0.547
    },
    "prev_next": {
     "upper_limit_3sigma": {
@@ -74,10 +84,12 @@
     },
     "max_pattern_residual": 0.0001063,
     "state_preserving_share_e1": 0.008,
-    "held_extra_flip": 0.010067,
-    "implied_t1_us": 137.2,
+    "decay_per_period": 0.012176,
+    "calibration_decay_per_period": 0.006546,
+    "implied_t1_us": 113.3,
+    "implied_t1_us_without_pulse_correction": 109.2,
     "calibration_t1_us": 211.3,
-    "implied_over_calibration": 0.649
+    "implied_over_calibration": 0.536
    }
   },
   "50": {
@@ -88,10 +100,12 @@
     },
     "max_pattern_residual": 0.0001602,
     "state_preserving_share_e1": 0.007,
-    "held_extra_flip": 0.014431,
-    "implied_t1_us": 95.5,
+    "decay_per_period": 0.017289,
+    "calibration_decay_per_period": 0.008161,
+    "implied_t1_us": 79.6,
+    "implied_t1_us_without_pulse_correction": 75.7,
     "calibration_t1_us": 169.4,
-    "implied_over_calibration": 0.564
+    "implied_over_calibration": 0.47
    },
    "prev_next": {
     "upper_limit_3sigma": {
@@ -100,10 +114,12 @@
     },
     "max_pattern_residual": 0.0001165,
     "state_preserving_share_e1": 0.005,
-    "held_extra_flip": 0.014574,
-    "implied_t1_us": 94.5,
+    "decay_per_period": 0.017454,
+    "calibration_decay_per_period": 0.008161,
+    "implied_t1_us": 78.8,
+    "implied_t1_us_without_pulse_correction": 75.3,
     "calibration_t1_us": 169.4,
-    "implied_over_calibration": 0.558
+    "implied_over_calibration": 0.465
    }
   },
   "23": {
@@ -114,10 +130,12 @@
     },
     "max_pattern_residual": 7.88e-05,
     "state_preserving_share_e1": 0.28,
-    "held_extra_flip": 0.011183,
-    "implied_t1_us": 123.4,
+    "decay_per_period": 0.013559,
+    "calibration_decay_per_period": 0.01145,
+    "implied_t1_us": 101.7,
+    "implied_t1_us_without_pulse_correction": 85.7,
     "calibration_t1_us": 120.5,
-    "implied_over_calibration": 1.024
+    "implied_over_calibration": 0.844
    },
    "prev_next": {
     "upper_limit_3sigma": {
@@ -126,10 +144,12 @@
     },
     "max_pattern_residual": 6.07e-05,
     "state_preserving_share_e1": 0.281,
-    "held_extra_flip": 0.011208,
-    "implied_t1_us": 123.1,
+    "decay_per_period": 0.013583,
+    "calibration_decay_per_period": 0.01145,
+    "implied_t1_us": 101.5,
+    "implied_t1_us_without_pulse_correction": 85.8,
     "calibration_t1_us": 120.5,
-    "implied_over_calibration": 1.022
+    "implied_over_calibration": 0.842
    }
   },
   "59": {
@@ -140,10 +160,12 @@
     },
     "max_pattern_residual": 0.0001533,
     "state_preserving_share_e1": 0.614,
-    "held_extra_flip": 0.009883,
-    "implied_t1_us": 139.7,
+    "decay_per_period": 0.012792,
+    "calibration_decay_per_period": 0.009159,
+    "implied_t1_us": 107.8,
+    "implied_t1_us_without_pulse_correction": 103.9,
     "calibration_t1_us": 150.8,
-    "implied_over_calibration": 0.926
+    "implied_over_calibration": 0.715
    },
    "prev_next": {
     "upper_limit_3sigma": {
@@ -152,10 +174,12 @@
     },
     "max_pattern_residual": 5.36e-05,
     "state_preserving_share_e1": 0.616,
-    "held_extra_flip": 0.009976,
-    "implied_t1_us": 138.4,
+    "decay_per_period": 0.012891,
+    "calibration_decay_per_period": 0.009159,
+    "implied_t1_us": 107.0,
+    "implied_t1_us_without_pulse_correction": 103.4,
     "calibration_t1_us": 150.8,
-    "implied_over_calibration": 0.918
+    "implied_over_calibration": 0.709
    }
   },
   "114": {
@@ -166,10 +190,12 @@
     },
     "max_pattern_residual": 0.0001177,
     "state_preserving_share_e1": 0.626,
-    "held_extra_flip": 0.015853,
-    "implied_t1_us": 86.9,
+    "decay_per_period": 0.019773,
+    "calibration_decay_per_period": 0.011124,
+    "implied_t1_us": 69.5,
+    "implied_t1_us_without_pulse_correction": 67.2,
     "calibration_t1_us": 124.1,
-    "implied_over_calibration": 0.7
+    "implied_over_calibration": 0.56
    },
    "prev_next": {
     "upper_limit_3sigma": {
@@ -178,10 +204,12 @@
     },
     "max_pattern_residual": 9.95e-05,
     "state_preserving_share_e1": 0.627,
-    "held_extra_flip": 0.015885,
-    "implied_t1_us": 86.7,
+    "decay_per_period": 0.01978,
+    "calibration_decay_per_period": 0.011124,
+    "implied_t1_us": 69.5,
+    "implied_t1_us_without_pulse_correction": 67.2,
     "calibration_t1_us": 124.1,
-    "implied_over_calibration": 0.699
+    "implied_over_calibration": 0.56
    }
   },
   "132": {
@@ -192,10 +220,12 @@
     },
     "max_pattern_residual": 6.02e-05,
     "state_preserving_share_e1": 0.009,
-    "held_extra_flip": 0.019203,
-    "implied_t1_us": 71.6,
+    "decay_per_period": 0.023058,
+    "calibration_decay_per_period": 0.01062,
+    "implied_t1_us": 59.5,
+    "implied_t1_us_without_pulse_correction": 58.2,
     "calibration_t1_us": 130.0,
-    "implied_over_calibration": 0.551
+    "implied_over_calibration": 0.458
    },
    "prev_next": {
     "upper_limit_3sigma": {
@@ -204,10 +234,12 @@
     },
     "max_pattern_residual": 6.71e-05,
     "state_preserving_share_e1": 0.009,
-    "held_extra_flip": 0.019109,
-    "implied_t1_us": 71.9,
+    "decay_per_period": 0.022981,
+    "calibration_decay_per_period": 0.01062,
+    "implied_t1_us": 59.7,
+    "implied_t1_us_without_pulse_correction": 58.4,
     "calibration_t1_us": 130.0,
-    "implied_over_calibration": 0.553
+    "implied_over_calibration": 0.459
    }
   }
  }

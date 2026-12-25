@@ -15,12 +15,14 @@ The full write-up is `notes/CLOUD_RUN_RESULTS.md`, and each run's machine-genera
 | Finding | Value | Where |
 |---|---|---|
 | Shot-wide readout correlation explained by leakage | removing leak-tagged blocks takes it from 0.001 to 0.0065 per qubit down to 0.0003 ± 0.0002 | kingston follow-up; fez repeat |
-| Leakage does not enter during readouts alone | leaked fraction changes by a factor of 0.6 to 1.3 when the readout rate drops 3.8-fold, between the 0.35 to 0.59 expected if readouts alone caused it and the 1.3 to 2.2 if it built up only with time (buildup model, exploratory); lifetimes about 10 to 120 µs (lower limits) | kingston follow-up; fez repeat |
-| Equator covariance after leakage is removed (readouts of equal superpositions) | ±3 to 9 x 10^-3, beyond five standard errors on 6 of 12 qubits, sign varies by qubit; reproduced and level from 1.4 to 5.4 µs on three fez qubits, and repeated five weeks later | kingston follow-up; fez runs; fez E0 and E0R |
+| Leakage builds up with idle time as well as with steps | with false flags removed, the onset per step rises with the record period on 8 of 12 qubits, by factors of up to 3.4 for a period 3.8 times longer (exploratory); leaked states last 23 to 88 µs on average | kingston follow-up; fez repeat |
+| Covariance of neighboring readouts of equal superpositions, leakage removed | ±3e-3 to 9e-3, beyond five standard errors on 6 of 12 qubits, sign varies by qubit; level from 1.4 to 5.4 µs on three fez qubits, and repeated five weeks later. Read since 25 December 2026 as an error of the two pulses before each readout that depends on their relative phase, not as readout memory (exploratory) | kingston follow-up; fez runs; fez E0 and E0R; results note Section 14 |
 | Heralded calibration of the first readout | heralding lowers the pooled first-readout e1 by 0.16 ± 0.03 points, mostly on one qubit; consistent with an initialization population on the pooled test; first-readout calibrations drift by up to 0.9 points within hours | fez AH |
-| Readout memory on eigenstate inputs (as a syndrome qubit sees them), in the same shots | below 3 x 10^-4 on all 8 fez qubits in both runs (3-sigma upper limits below 5.5 x 10^-4): the equator covariance does not reach eigenstate readouts; in-chain readouts of a fresh \|1> match the first-readout calibration to within 0.23 points; on 4 of 8 qubits nearly every misread \|1> has decayed (memoryless-instrument fit of 20 November, chosen after the data, committed before it was applied) | fez E0 and E0R |
+| One-step memory on eigenstate inputs (as a syndrome qubit sees them), in the same shots | fitted terms below 3e-4 on all 8 fez qubits in both runs; 3-sigma limits including systematic spread 1.4e-3 for \|0> and 0.9e-3 for \|1> (statistical limits alone below 5.5e-4); T1 inside the chain 55 to 118 µs, 0.45 to 0.84 of the calibration values (memoryless-instrument fit of 20 November, chosen after the data; systematics added 25 December) | fez E0 and E0R |
 | Qubit-anchored persistence (Bell-Mermin completion) | `w1 w2 < 5.3e-4` at a 1.44 µs gap (five sigma) | kingston main run |
 | Detector-anchored persistence | no cusp in the angle scan; `w_D < 5.0e-3` (five sigma, order-4 background; corrected 21 December 2026 from 5.6e-3) | kingston main run |
+
+**Correction (25 December 2026).** Earlier versions of this page and the archive v1.2.0 called the covariance of superposition readouts readout memory. That reading is withdrawn; the measured covariances stand. The October angle scan contains a cos(2 phi) term that follows -D/2 from the separate follow-up run with a slope of 1.03 ± 0.06. Two pulses that each act in one fixed way cannot produce such a term, whatever the readout remembers. An error of the pulse step that depends on the relative phase of its two pulses does. Its cause is not established; interference between closely spaced pulses is the leading candidate. The same review widened the eigenstate limits, corrected the leakage onsets for false flags, and corrected the decoder graph of the repetition-code simulation (`analysis/qec_memory_impact.py`), where leakage now raises the logical error rate at distance 7 by a factor of 7.4 instead of 8.5. All of these analyses were chosen after the data. See `notes/CLOUD_RUN_RESULTS.md` Section 14.
 
 **Withdrawn readings (20 November 2026).** Earlier versions of this table reported eigenstate memory of 0.1 to 0.4 points on 7 of 8 qubits and a first-readout offset of 0.1 to 0.6 points on all 8, each replicated in the pre-registered repeat E0R. The null behind them treated decay during the readout as a misread that leaves the qubit in |1>, and on simulated chains without memory it reports the same signal. Both readings are withdrawn; `notes/CLOUD_RUN_RESULTS.md` Section 13 gives the reasons and the reanalysis.
 
@@ -30,7 +32,7 @@ The two hidden-variable models are completions of the Donadi-Hossenfelder outcom
 
 Every record applies two sx pulses whose relative frame phase sets the state, then a mid-circuit readout. Several properties follow:
 
-1. Every setting, including random relabeling of the readout, is a virtual-Z frame phase on identical pulses. Quantum mechanics with any memory then produces only low harmonics of the phase, which separates threshold-type hidden variables from conventional memory.
+1. Every setting, including random relabeling of the readout, is a virtual-Z frame phase on identical pulses. If each pulse acts in one fixed way, quantum mechanics with any memory produces only the first harmonic of the phase. A leaked level, or a pulse error that depends on the relative phase, adds a few more low harmonics. A threshold-type hidden variable adds a cusp instead.
 2. Balanced chains give fixed-angle statistics (neighbor covariance, and a frame-tracked lag-2 covariance for the qubit-anchored model). Probe chains scan the angle for the shape test.
 3. In the follow-up runs, two flip pulses after every four readouts tag leaked blocks, which read "1, 1, 1" instead of alternating.
 
@@ -53,8 +55,8 @@ data/cloudrun/<date>_<run>/         Run records: manifest.json, one NPZ per cond
 scripts/make_overview_figure.py     Builds a three-panel summary figure from the run reports (output kept out of the repository)
 scripts/generate_repo_art.py        Generates the Futurist / Art Deco illustrations via Gemini
 scripts/make_cloud_results_page.py  Builds notes/cloud_run_results.html from the reports
-scripts/make_paper_figures.py       Builds the manuscript's data figures (figures/*.pdf) from the saved run outputs, checking each plotted value
-figures/                            The three data figures of the journal manuscript
+scripts/make_paper_figures.py       Builds the data figures (figures/*.pdf) from the saved run outputs, checking each plotted value
+figures/                            Data figures: fig-lag, fig-sign, fig-step (pulse-step error) and fig-equator-eig (equator against eigenstate readouts)
 ```
 
 In each condition file, `r` holds outcomes as int8, +1 = |0>, with shape (parameter sets, shots, qubits, records). `alpha`, `beta` and `phi` hold the phases per set, qubit and record.
@@ -80,12 +82,23 @@ python analysis/cloud_run_eig_instrument.py analyze data/cloudrun/2026-11-19_eig
 python analysis/cloud_run_eig_instrument.py derived data/cloudrun/2026-11-19_eigrepeat --output /tmp/derived.json
 ```
 
-Two scripts are exploratory: their statistics were chosen after seeing the data, and their outputs are labeled that way. `analysis/cloud_run_leakage.py` fits a three-level leakage model (`--recovery` repeats its check on synthetic data, output `analysis/cloud_run_leakage_recovery.json`). `analysis/cloud_run_diagnostics.py` computes the descriptive numbers in the results note that are not in `report.json`: long runs of one outcome, flip-step failures, standard errors clustered by shot and by parameter set, and the leak-buildup model.
+The review of 24 December 2026 added four exploratory scripts, chosen after the data; Section 14 of the results note summarizes them. Each regenerates its saved JSON:
+
+```sh
+python analysis/cloud_run_step_angle.py --output /tmp/step_angle.json        # angle dependence, equator against poles
+python analysis/cloud_run_main_recheck.py --output /tmp/main_recheck.json    # checks of the October main run
+python analysis/cloud_run_leak_onset.py --output /tmp/leak_onset.json        # leak onsets corrected for false flags
+python analysis/cloud_run_eig_systematics.py run --output /tmp/eig_sys.json  # eigenstate limits with systematics
+```
+
+Two earlier scripts are exploratory as well: their statistics were chosen after seeing the data, and their outputs are labeled that way. `analysis/cloud_run_leakage.py` fits a three-level leakage model (`--recovery` repeats its check on synthetic data, output `analysis/cloud_run_leakage_recovery.json`). `analysis/cloud_run_diagnostics.py` computes the descriptive numbers in the results note that are not in `report.json`: long runs of one outcome, flip-step failures, standard errors clustered by shot and by parameter set, and the leak-buildup model.
 
 ```sh
 python analysis/cloud_run_leakage.py data/cloudrun/2026-10-15_main --output /tmp/leakage.json
 python analysis/cloud_run_diagnostics.py data/cloudrun/2026-10-15_main --output /tmp/diagnostics.json
-``` Building circuits and running the Qiskit Aer tests needs `qiskit`, `qiskit-ibm-runtime` and `qiskit-aer`:
+```
+
+Building circuits and running the Qiskit Aer tests needs `qiskit`, `qiskit-ibm-runtime` and `qiskit-aer`:
 
 ```sh
 python analysis/cloud_run_circuits.py --aer               # offline checks on IBM fake backends, plus an Aer end-to-end test
