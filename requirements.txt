@@ -1,5 +1,9 @@
 numpy>=1.26
 scipy>=1.11
+# optional, for scripts/make_paper_figures.py:
+# matplotlib>=3.8
+# optional, for analysis/qec_memory_impact.py:
+# pymatching>=2.2
 # optional, for circuits and Aer tests:
 # qiskit>=2.5
 # qiskit-ibm-runtime>=0.50

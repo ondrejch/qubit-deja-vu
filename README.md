@@ -4,7 +4,7 @@
 
 Reset-free chains of up to 72 mid-circuit readouts per qubit, run on IBM Quantum's ibm_kingston and ibm_fez on 15 and 16 October and 19 November 2026 (UTC). The chains screen for measurement errors that are correlated from one readout to the next, which matter for quantum error correction. The same data bound two models in which a hidden variable persists between measurements.
 
-Archived on Zenodo: [doi:10.5281/zenodo.24379286](https://doi.org/10.5281/zenodo.24379286) (all versions; v1.0.0 is [10.5281/zenodo.24379287](https://doi.org/10.5281/zenodo.24379287)).
+Archived on Zenodo: [doi:10.5281/zenodo.24379286](https://doi.org/10.5281/zenodo.24379286) (this DOI always resolves to the latest version). Versions 1.0.0 to 1.2.0 hold readings that are corrected in version 1.3.0; see the dated corrections below. The raw outcomes are the same in every version that contains a run.
 
 This is independent work by Ondrej Chvala (Walker Department of Mechanical Engineering, The University of Texas at Austin; ORCID [0000-0003-4614-6649](https://orcid.org/0000-0003-4614-6649)) using a personal IBM Quantum account. No lab or institution has endorsed it.
 
@@ -59,6 +59,8 @@ scripts/make_paper_figures.py       Builds the data figures (figures/*.pdf) from
 figures/                            Data figures: fig-lag, fig-sign, fig-step (pulse-step error) and fig-equator-eig (equator against eigenstate readouts)
 ```
 
+`data/SHA256SUMS` lists the checksums of all raw outcome files; `sha256sum -c data/SHA256SUMS`, run from the repository root, verifies them.
+
 In each condition file, `r` holds outcomes as int8, +1 = |0>, with shape (parameter sets, shots, qubits, records). `alpha`, `beta` and `phi` hold the phases per set, qubit and record.
 
 ## Reproducing
@@ -96,6 +98,12 @@ Two earlier scripts are exploratory as well: their statistics were chosen after 
 ```sh
 python analysis/cloud_run_leakage.py data/cloudrun/2026-10-15_main --output /tmp/leakage.json
 python analysis/cloud_run_diagnostics.py data/cloudrun/2026-10-15_main --output /tmp/diagnostics.json
+```
+
+The repetition-code simulation needs `pymatching` and takes the longest; `analysis/qec_memory_impact.json` holds its output:
+
+```sh
+python analysis/qec_memory_impact.py --output /tmp/qec.json
 ```
 
 Building circuits and running the Qiskit Aer tests needs `qiskit`, `qiskit-ibm-runtime` and `qiskit-aer`:
