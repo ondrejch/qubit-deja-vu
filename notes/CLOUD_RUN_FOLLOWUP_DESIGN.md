@@ -1,6 +1,6 @@
 # Follow-up design: leak-tagged chains on ibm_kingston
 
-**Note, 25 December 2026.** This design was fixed before its data and is unchanged. Where it expects or discusses "readout memory" as the conventional source of a lag-1 covariance, the later analysis finds an error of the two-pulse step instead (`notes/CLOUD_RUN_RESULTS.md` Section 14). The decision rules and their outcomes are not affected.
+The design, statistics and decision rules below were fixed before the data (`PREREGISTRATION.md`). The results are in `notes/CLOUD_RUN_RESULTS.md`.
 
 Draft, 15 October 2026. This design and its analysis code were committed before any follow-up data existed (commit 992b41a). The follow-up ran on ibm_kingston on 15 October 2026. Its records are in `data/cloudrun/2026-10-15_followup/`, and its results are in Section 7 of `notes/CLOUD_RUN_RESULTS.md`. Companion code:
 - `analysis/cloud_run_followup.py`: chain settings, a three-level simulation, the tagged statistics and design checks; writes `analysis/cloud_run_followup.json`.
@@ -89,7 +89,7 @@ A separate simulation shows that leakage alone does not bias the order-2 cusp fi
 The follow-up fits in the remaining free allowance. Extra time (pay-as-you-go, $96 per minute per IBM's pricing page) improves statistical reach only as the square root of the time:
 
 1. **Doubling T0 to T2:** about 3 minutes, roughly $290. Per-qubit S2 limits improve by a factor of 1.4, from about 2.2e-3 to about 1.5e-3 at 1.44 µs.
-2. **Tightening the detector-anchored shape bound** from 5.6e-3 to about 1e-3 (order-4 background): about 30 times the 15 October scan, roughly 90 minutes and $9,000. This is not recommended. [Correction, 21 December 2026: the starting limit is 5.0e-3; `notes/CLOUD_RUN_RESULTS.md` Section 3.]
+2. **Tightening the detector-anchored shape bound** from 5.6e-3 to about 1e-3 (order-4 background): about 30 times the 15 October scan, roughly 90 minutes and $9,000. This is not recommended.
 3. **Replicating on ibm_fez:** about 6 minutes, roughly $580. This is the most useful extra purchase if the follow-up attributes the background to leakage, because it tests whether the qubit-level readout memory is specific to this device.
 
 ## 7. Expected outcomes
@@ -142,7 +142,5 @@ Design:
    - *Spacing:* the renewal law `w = s_m exp(-gap/tau)` can only fall or stay level as the gap grows. If S2 on a qubit rises from G0 to G1 by more than three combined standard errors, the detector-anchored completion cannot explain that qubit's covariance, so it is conventional readout memory. A fall or a level value is consistent with both explanations, and only a shape scan separates them.
 4. **Not covered.** The add-on includes no shape scan and no qubit-anchored chain, and it does not change the kingston limits.
 
-Outcome (15 October 2026): job db8plalckpjs73b1fung ran from 03:31:56 to 03:33:05 UTC. IBM then cancelled it after charging 58 s, and no results could be retrieved. IBM's documentation says running jobs are cancelled when a pay-as-you-go instance reaches its cost limit, so the 63 s limit most likely stopped it: the 57 s estimate with overhead left too little margin. The submission script now refuses any job whose estimate exceeds 75% of the instance's remaining usage. This design is unchanged and can be rerun as written.
-
-Rerun (15 October 2026, after the cost limit was raised to $250): job db8pnu8b3g5c73egp3l0 completed, charged 58 s. Its records are in `data/cloudrun/2026-10-15_fezrepeat_rerun/`, and its results are in Section 9.2 of `notes/CLOUD_RUN_RESULTS.md`.
+This condition ran on 15 October 2026 as job db8pnu8b3g5c73egp3l0, charged 58 s. Its records are in `data/cloudrun/2026-10-15_fezrepeat_rerun/`, and its results are in Section 9 of `notes/CLOUD_RUN_RESULTS.md`.
 

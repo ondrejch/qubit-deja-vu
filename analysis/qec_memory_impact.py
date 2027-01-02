@@ -17,9 +17,8 @@ Model (a phenomenological, classical simulation; the code only sees bit flips):
   - Static readout errors e0 = P("1" | 0) and e1 = P("0" | 1).
   - Readout memory: after the ancilla reported "1" in the previous round, a 0
     reads "1" with extra probability m_pos and a 1 reads "0" with extra
-    probability m_neg. The paper no longer reads the equator covariance as
-    readout memory, so these cases test the sensitivity to a hypothetical
-    effect of that size. With reset, they also assume the memory survives it.
+    probability m_neg. The measurements show no such memory, so these cases
+    test the sensitivity to a hypothetical effect. With reset, they also assume the memory survives it.
   - Leakage: an ancilla in state s leaks with probability g_s per round (g0
     from |0>, g1 from |1>), reports "1" with probability q2 while leaked, and
     returns with probability g_dn per round (mean episode 1 / g_dn rounds). By

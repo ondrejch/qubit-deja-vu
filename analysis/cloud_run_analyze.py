@@ -262,9 +262,9 @@ def pooled_probe_fit(groups, max_order: int) -> Dict[str, Tuple[float, float]]:
     """B0 fit pooled over qubits; groups holds one probe_groups() result per qubit.
 
     Each qubit and pair type keeps its own harmonic background and only the
-    templates are shared. Until 21 December 2026 the qubits shared one background
-    per pair type, and their unequal readout contrasts leaked into the pooled w_D
-    (notes/CLOUD_RUN_RESULTS.md Section 3).
+    templates are shared. This deviates from the pre-registered fit, which
+    shares one background per pair type: unequal readout contrasts then leak into
+    the pooled w_D (notes/CLOUD_RUN_RESULTS.md Section 15).
     """
     cat = [np.concatenate([g[i] for g in groups]) for i in range(4)]
     own = np.concatenate([2 * q + np.where(g[3], 0, 1) for q, g in enumerate(groups)])

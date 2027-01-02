@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Heralded assignment calibration (AH): where does the first-readout offset come from?
+"""Heralded assignment calibration (AH): does the first readout of a shot misread |1> more often?
 
-notes/CLOUD_RUN_NEXT_DESIGN.md Section 2I. The 19 November E0 and E0R runs found
-that the first readout of a shot misreads |1> 0.1 to 0.6 percentage points more
-often than in-chain readouts of a freshly flipped |1> (CLOUD_RUN_RESULTS.md
-Sections 10.5 and 11). AH reads each qubit twice per shot:
+Design: notes/CLOUD_RUN_NEXT_DESIGN.md Section 2I; results: notes/CLOUD_RUN_RESULTS.md
+Section 12. AH reads each qubit twice per shot:
 
   record 0: phi = pi (stay in |0>), read: the herald
   record 1: phi = pi (stay, |0>) or phi = 0 (flip, |1>), alternating over qubits

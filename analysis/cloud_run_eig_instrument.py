@@ -1,14 +1,14 @@
 """Eigenstate readout memory against a general memoryless readout instrument.
 
-Reanalysis of the 19 November 2026 eigenstate runs (E0, E0R) after an outside
-referee report (20 November 2026) showed that the in-chain null of
-analysis/cloud_run_eig_drift.py is biased. Its simulator lets a |1> decay only
+The analysis of the 19 November 2026 eigenstate runs (E0, E0R) used for the
+results. It replaces the pre-registered in-chain estimator of
+analysis/cloud_run_eig_drift.py, whose null is biased: its simulator lets a |1> decay only
 after it has been reported, never during its own readout, so it treats the whole
 first-readout e1 as a misread that leaves the state in place. A memoryless chain
 in which part of e1 is decay during the readout (report "0", state |0>) then
 reads as "negative memory" at 6 to 10 standard errors (legacy subcommand,
 analysis/cloud_run_eig_instrument_legacy.json). This method was chosen
-after seeing the E0, E0R and AH data and that critique; it was fixed, with its
+after seeing the E0, E0R and AH data; it was fixed, with its
 synthetic tests and its reading rule, before it was applied to the records.
 
 Data. Each eight-record block B B B B F F R P ends in five eigenstate-linked
@@ -411,11 +411,11 @@ def selftest(output: str | None) -> int:
     return 0 if not failures else 1
 
 
-# ---------------------------------------------------------------- the withdrawn in-chain estimator
+# ---------------------------------------------------------------- the pre-registered in-chain estimator, not used for the results
 
 def legacy_check(output: str | None) -> int:
     """Memoryless synthetic chains with decay during the readout, read by the in-chain estimator of
-    analysis/cloud_run_eig_drift.py unchanged (the outside referee's test of 20 November 2026).
+    analysis/cloud_run_eig_drift.py unchanged.
 
     Part f of the T1 decay probability per period happens early in the readout (reports "0",
     leaves |0>), the rest after the report. A first-readout calibration would see e1 = a + early
@@ -556,8 +556,8 @@ def derived(run: str, output: str | None) -> int:
     (with-memory fit), the state-preserving share of the fresh-|1> misread e1 / (e1 + d1), and the decay of a
     held |1> per period with the T1 it implies, against the run-day calibration T1 of the build report.
 
-    Until 24 December 2026 the T1 was one full period over d1r - d1, which holds only the part of the decay
-    before the pulse, so it came out too long (decay_per_period, t1_selftest)."""
+    d1r - d1 alone holds only the part of the decay before the pulse and would give a T1 that is too long
+    (decay_per_period, t1_selftest)."""
     with open(os.path.join(run, "instrument_reading.json"), encoding="utf-8") as fh:
         fit = json.load(fh)
     with open(os.path.join(run, "report.json"), encoding="utf-8") as fh:

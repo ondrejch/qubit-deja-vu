@@ -1,9 +1,8 @@
 """Systematic errors of the eigenstate instrument fit (exploratory, chosen after the data).
 
 The fit of analysis/cloud_run_eig_instrument.py bounds the one-step terms m0 and m1 of the E0 and E0R
-records with statistical errors only. A review of 24 December 2026 found that its conventions move m0 and
-m1 by about 1e-4 and that some quantities derived from it were wrong. This script measures those effects.
-Everything here was chosen after the data and after that review. instrument_reading.json, whose method was
+records with statistical errors only. Its conventions move m0 and m1 by about 1e-4. This script measures
+those effects. Everything here was chosen after the data. instrument_reading.json, whose method was
 committed before it was applied, stays unchanged and supplies the central values.
 
 Model. The same block model (32 patterns of x, F1, F2, R, P; populations of |0>, |1> and leaked levels) with

@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Exploratory: test the E0 null's first-readout calibration against in-chain readouts.
+"""In-chain estimator of the eigenstate runs: pre-registered for E0R, not used for the results.
+
+Its null lets a |1> decay only after the readout has reported it, which biases
+it toward "negative memory" (analysis/cloud_run_eig_instrument.py legacy;
+notes/CLOUD_RUN_RESULTS.md Section 15). The description below is the estimator's
+own, as fixed before the E0R data.
 
 For the E0 run of 19 November 2026 this is exploratory, chosen after its data.
 For the repeat E0R (notes/CLOUD_RUN_NEXT_DESIGN.md Section 2H) it is the
 pre-registered primary reading, committed before that run's data.
 
-Chosen after seeing the 19 November 2026 E0 data (notes/CLOUD_RUN_RESULTS.md
-Section 10.4, limit 2); not pre-registered. The pre-registered null takes each
+The null pre-registered for E0 takes each
 qubit's static assignment errors e0, e1 from AS, the first readout of a shot.
 The contrast flip_agree_1 - repeat_agree_1 depends on them (about -1.9 per unit
 e0 and +1.0 per unit e1), so a readout that behaves differently inside the
